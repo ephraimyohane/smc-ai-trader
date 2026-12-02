@@ -15,8 +15,7 @@ logging.basicConfig(level=logging.INFO)
 
 TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
 
-MARCHES = ["EURUSD", "FLIPX1", "FX V20"]
-
+MARCHES = ["EURUSD", "FLIPX1", "FLIPX2", "FLIPX3", "FLIPX4", "FLIPX5", "FX V20"]
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
         "🔥 BIENVENUE SUR SMC AI TRADER !\n\n"
