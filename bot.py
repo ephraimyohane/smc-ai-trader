@@ -258,6 +258,9 @@ def analyser_smc(bougies):
     #  Détection de l'IDM
     resultat_idm = detecter_idm(bougies)
     resultats.append(resultat_idm)
+    # Détection du CHoCH
+    resultat_choch = detecter_choch(bougies)
+    resultats.append(resultat_choch)
     # 1. Identification des swings
     sommets = []
     creux = []
