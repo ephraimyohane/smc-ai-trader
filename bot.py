@@ -34,14 +34,17 @@ async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "La connexion aux données de marché n'est pas encore active.\n\n"
         "Aucun signal BUY ou SELL ne sera inventé."
     )
-
 async def actifs(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    liste = "\n".join(
+        f"{i}. {marche}"
+        for i, marche in enumerate(MARCHES, start=1)
+    )
+
     await update.message.reply_text(
         "📈 MARCHÉS DISPONIBLES\n\n"
-        "1. EURUSD\n"
-        "2. FLIPX1\n"
-        "3. FX V20\n\n"
+        f"{liste}\n\n"
         "Timeframe principal : M15."
+    )
     )
 
 async def status(update: Update, context: ContextTypes.DEFAULT_TYPE):
