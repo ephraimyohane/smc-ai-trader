@@ -224,7 +224,6 @@ def detecter_order_blocks(bougies):
             )
 
    if not resultats_ob: 
-       
         resultats_ob.append("Aucun Order Block détecté.")
 
     return resultats_ob
@@ -322,7 +321,7 @@ def analyser_smc(bougies):
     resultats = [] 
     # Détection des Order Blocks
     resultats.extend(detecter_order_blocks(bougies))
-            ob_direction = None
+          ob_direction = None
 
     for message in resultats:
         if "OB BAISSIER VALIDE" in message:
