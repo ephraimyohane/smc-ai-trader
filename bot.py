@@ -235,7 +235,8 @@ def analyser_smc(bougies):
         return "Il faut au moins 7 bougies pour commencer l'analyse."
 
     resultats = [] 
-    
+    # Détection des Order Blocks
+    resultats.extend(detecter_order_blocks(bougies))
     #  Détection de l'IDM
     resultat_idm = detecter_idm(bougies)
     resultats.append(resultat_idm)
@@ -393,7 +394,6 @@ def analyser_smc(bougies):
     else:
         resultats.append("Aucun balayage de liquidité détecté.")
     return "\n".join(resultats)
-
 
 async def testsmc(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
