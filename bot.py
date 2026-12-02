@@ -310,24 +310,36 @@ def analyser_smc(bougies):
             for j in range(i - 2, i + 3) if j != i
         ):
             creux.append(bougie["low"])
-    # Détection Premium / Discount
+     # Détection Premium / Discount
+    zone_marche = "INDETERMINEE"
+
     if sommets and creux:
         swing_high = sommets[-1]
         swing_low = creux[-1]
-        equilibrium = (swing_high + swing_low) / 2
-        prix_actuel = bougies[-1]["close"]
 
-        resultats.append("📊 ZONE PREMIUM / DISCOUNT")
-        resultats.append(f"Equilibrium : {equilibrium:.5f}")
+        if swing_high > swing_low:
+            equilibrium = (swing_high + swing_low) / 2
+            prix_actuel = bougies[-1]["close"]
 
-        if prix_actuel > equilibrium:
+            resultats.append("📊 ZONE PREMIUM / DISCOUNT")
+            resultats.append(f"Equilibrium : {equilibrium:.5f}")
+
+            if prix_actuel > equilibrium:
+                zone_marche = "PREMIUM"
+                resultats.append("🔴 Zone PREMIUM : contexte favorable aux ventes.")
+            elif prix_actuel < equilibrium:
+                zone_marche = "DISCOUNT"
+                resultats.append("🟢 Zone DISCOUNT : contexte favorable aux achats.")
+            else:
+                zone_marche = "EQUILIBRIUM"
+                resultats.append("🟡 Zone EQUILIBRIUM : prix à 50 %.")
             resultats.append("🔴 Zone PREMIUM : rechercher des ventes.")
         elif prix_actuel < equilibrium:
             resultats.append("🟢 Zone DISCOUNT : rechercher des achats.")
         else:
             resultats.append("🟡 Zone EQUILIBRIUM : prix à 50 %.") 
             
-    resultats.append("📍 STRUCTURE DU MARCHÉ")
+            resultats.append("📍 STRUCTURE DU MARCHÉ")
 
     if sommets:
         resultats.append(f"Dernier swing high : {sommets[-1]}")
@@ -461,6 +473,10 @@ def analyser_smc(bougies):
 
     else:
         resultats.append("Aucun balayage de liquidité détecté.")
+    # Préparation du contexte pour la future décision
+    resultats.append("🧠 CONTEXTE DE MARCHÉ")
+    resultats.append(f"Zone actuelle : {zone_marche}")
+    resultats.append("⚠️ La zone Premium/Discount ne constitue pas un signal d'entrée.")
     return "\n".join(resultats)
 
 async def testsmc(update: Update, context: ContextTypes.DEFAULT_TYPE):
