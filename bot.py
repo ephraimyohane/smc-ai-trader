@@ -227,8 +227,8 @@ def detecter_order_blocks(bougies):
 
     return resultats_ob
 def detecter_choch(bougies):
-    if len(bougies) < 7:
-        return "Données insuffisantes pour détecter un CHoCH."
+    if len(bougies) < 12:
+        return "Données insuffisantes pour analyser le CHoCH."
 
     sommets = []
     creux = []
@@ -240,28 +240,40 @@ def detecter_choch(bougies):
             bougie["high"] > bougies[j]["high"]
             for j in range(i - 2, i + 3) if j != i
         ):
-            sommets.append(bougie["high"])
+            sommets.append((i, bougie["high"]))
 
         if all(
             bougie["low"] < bougies[j]["low"]
             for j in range(i - 2, i + 3) if j != i
         ):
-            creux.append(bougie["low"])
+            creux.append((i, bougie["low"]))
 
     if len(sommets) < 2 or len(creux) < 2:
-        return "Swings insuffisants pour confirmer un CHoCH."
+        return "Structure insuffisante pour confirmer un CHoCH."
 
-    dernier_high = sommets[-1]
-    dernier_low = creux[-1]
+    dernier_high = sommets[-1][1]
+    dernier_low = creux[-1][1]
+
+    ancien_high = sommets[-2][1]
+    ancien_low = creux[-2][1]
+
+    tendance = "NEUTRE"
+
+    if dernier_high > ancien_high and dernier_low > ancien_low:
+        tendance = "HAUSSIERE"
+
+    elif dernier_high < ancien_high and dernier_low < ancien_low:
+        tendance = "BAISSIERE"
+
     prix = bougies[-1]["close"]
 
-    if prix > dernier_high:
-        return "🟢 CHoCH HAUSSIER potentiel : cassure du dernier swing high."
+    if tendance == "HAUSSIERE" and prix < dernier_low:
+        return "🔴 CHoCH BAISSIER potentiel : ancienne structure haussière cassée."
 
-    if prix < dernier_low:
-        return "🔴 CHoCH BAISSIER potentiel : cassure du dernier swing low."
+    if tendance == "BAISSIERE" and prix > dernier_high:
+        return "🟢 CHoCH HAUSSIER potentiel : ancienne structure baissière cassée."
 
-    return "Aucun CHoCH confirmé."
+    return f"Aucun CHoCH confirmé. Tendance détectée : {tendance}."
 def analyser_smc(bougies):
     """
     Analyse une liste de bougies OHLC.
