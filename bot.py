@@ -3,16 +3,12 @@ import os
 import logging
 from telegram import Update
 from telegram.ext import (
-    ApplicationBuilder,
+    Application,
     CommandHandler,
-    ContextTypes
+    ContextTypes,
 )
 
-logging.basicConfig(
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-    level=logging.INFO
-)
-
+logging.basicConfig(level=logging.INFO)
 TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
 
 
@@ -26,35 +22,28 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
-        "📊 SMC AI TRADER\n\n"
-        "Le moteur d'analyse est en préparation.\n"
-        "Aucune position ne sera exécutée automatiquement."
+        "📊 Le moteur SMC est en préparation.\n"
+        "Aucune transaction automatique n'est effectuée."
     )
 
 
 async def actifs(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
         "📈 Marchés prévus :\n"
-        "• Forex\n"
-        "• Gold (XAUUSD)\n"
-        "• Indices synthétiques"
+        "Forex\nGold (XAUUSD)\nIndices synthétiques"
     )
 
 
 async def status(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
-        "🤖 SMC AI TRADER : programme initial en préparation."
+        "🤖 SMC AI TRADER : serveur actif."
     )
 
 
 async def aide(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
         "Commandes disponibles :\n"
-        "/start - Démarrer\n"
-        "/analyse - Analyser les marchés\n"
-        "/actifs - Voir les actifs\n"
-        "/status - État du système\n"
-        "/aide - Guide"
+        "/start\n/analyse\n/actifs\n/status\n/aide"
     )
 
 
@@ -62,7 +51,7 @@ def main():
     if not TOKEN:
         raise RuntimeError("Token Telegram manquant.")
 
-    app = ApplicationBuilder().token(TOKEN).build()
+    app = Application.builder().token(TOKEN).build()
 
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CommandHandler("analyse", analyse))
@@ -70,9 +59,14 @@ def main():
     app.add_handler(CommandHandler("status", status))
     app.add_handler(CommandHandler("aide", aide))
 
-    app.run_polling()
+    app.run_webhook(
+        listen="0.0.0.0",
+        port=int(os.environ.get("PORT", 10000)),
+        url_path=TOKEN,
+        webhook_url=f"{os.environ['RENDER_EXTERNAL_URL']}/{TOKEN}",
+    )
 
 
 if __name__ == "__main__":
     main()
-  
+    
