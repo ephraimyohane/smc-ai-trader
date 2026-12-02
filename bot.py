@@ -226,7 +226,7 @@ def detecter_order_blocks(bougies):
         resultats_ob.append("Aucun Order Block détecté.")
 
     return resultats_ob
- def detecter_choch(bougies):
+def detecter_choch(bougies):
     if len(bougies) < 7:
         return "Données insuffisantes pour détecter un CHoCH."
 
