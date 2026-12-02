@@ -418,8 +418,6 @@ async def demo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     ]
 
     resultat = analyser_smc(bougies)
-    # Détection des Order Blocks
-    resultats.extend(detecter_order_blocks(bougies))
     await update.message.reply_text(
         "🧪 TEST DU MOTEUR SMC\n"
         "Actif fictif : EURUSD\n"
