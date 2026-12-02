@@ -659,7 +659,14 @@ def repondre_conversation(message):
         return "🤖 Je suis SMC AI TRADER, votre assistant d'analyse spécialisé en Smart Money Concepts sur M15."
 
     else:
-        return None    
+        return None
+
+
+async def recevoir_capture(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text(
+        "📸 Capture MT5 reçue !\n\n"
+        "Je l'ai bien reçue. L'analyse visuelle SMC sera ajoutée ensuite."
+    )
 def main():
     if not TOKEN:
         raise RuntimeError("Token Telegram manquant.")
@@ -676,6 +683,7 @@ def main():
         MessageHandler(filters.TEXT & ~filters.COMMAND, repondre)
     )
     app.add_handler(CommandHandler("demo", demo))
+    app.add_handler(MessageHandler(filters.PHOTO, recevoir_capture))
     app.run_webhook(
         listen="0.0.0.0",
         port=int(os.environ.get("PORT", 10000)),
