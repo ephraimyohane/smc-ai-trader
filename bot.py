@@ -259,20 +259,41 @@ def analyser_smc(bougies):
         resultats.append("Aucun FVG détecté.")
 
     # 4. Détection des balayages de liquidité
+
     historique = bougies[-6:-1]
 
     ancien_high = max(b["high"] for b in historique)
     ancien_low = min(b["low"] for b in historique)
 
-    if derniere["high"] > ancien_high and derniere["close"] < ancien_high:
-        resultats.append("💧 Balayage potentiel de liquidité au-dessus des sommets.")
+    derniere = bougies[-1]
+    precedente = bougies[-2]
 
-    elif derniere["low"] < ancien_low and derniere["close"] > ancien_low:
-        resultats.append("💧 Balayage potentiel de liquidité sous les creux.")
+    # Balayage au-dessus des sommets
+    sweep_haussier = (
+        derniere["high"] > ancien_high
+        and derniere["close"] < ancien_high
+    )
+
+    # Balayage sous les creux
+    sweep_baissier = (
+        derniere["low"] < ancien_low
+        and derniere["close"] > ancien_low
+    )
+
+    if sweep_haussier:
+        resultats.append(
+            f"💧 LIQUIDITY SWEEP : balayage au-dessus de {ancien_high}, "
+            "puis clôture sous ce niveau."
+        )
+
+    elif sweep_baissier:
+        resultats.append(
+            f"💧 LIQUIDITY SWEEP : balayage sous {ancien_low}, "
+            "puis clôture au-dessus de ce niveau."
+        )
 
     else:
-        resultats.append("Aucun balayage récent détecté.")
-
+        resultats.append("Aucun balayage de liquidité détecté.")
     return "\n".join(resultats)
 
 
