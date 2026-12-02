@@ -226,6 +226,23 @@ def detecter_order_blocks(bougies):
         resultats_ob.append("Aucun Order Block détecté.")
 
     return resultats_ob
+    def detecter_choch(bougies):
+    if len(bougies) < 7:
+        return "Données insuffisantes pour détecter un CHoCH."
+
+    historique = bougies[-7:-1]
+    derniere = bougies[-1]
+
+    ancien_high = max(b["high"] for b in historique)
+    ancien_low = min(b["low"] for b in historique)
+
+    if derniere["close"] > ancien_high:
+        return "🟢 CHoCH HAUSSIER potentiel : cassure de structure vers le haut."
+
+    if derniere["close"] < ancien_low:
+        return "🔴 CHoCH BAISSIER potentiel : cassure de structure vers le bas."
+
+    return "Aucun CHoCH potentiel détecté."
 def analyser_smc(bougies):
     """
     Analyse une liste de bougies OHLC.
