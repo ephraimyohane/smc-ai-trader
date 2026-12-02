@@ -223,7 +223,8 @@ def detecter_order_blocks(bougies):
                 f"🔴 OB BAISSIER {etat} : {bas} - {haut}"
             )
 
-   if not resultats_ob:
+   if not resultats_ob: 
+       
         resultats_ob.append("Aucun Order Block détecté.")
 
     return resultats_ob
