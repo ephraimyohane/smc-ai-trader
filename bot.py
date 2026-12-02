@@ -353,7 +353,7 @@ def analyser_smc(bougies):
                     "🟡 Zone EQUILIBRIUM : prix à 50 %."
                 )
 
-         resultats.append("📍 STRUCTURE DU MARCHÉ")
+        resultats.append("📍 STRUCTURE DU MARCHÉ")
 
     if sommets:
         resultats.append(f"Dernier swing high : {sommets[-1]}")
@@ -453,6 +453,7 @@ def analyser_smc(bougies):
 
     
     # 4. Détection des balayages de liquidité
+    
     historique = bougies[-6:-1]
 
     ancien_high = max(b["high"] for b in historique)
