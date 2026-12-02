@@ -333,7 +333,7 @@ def analyser_smc(bougies):
             else:
                 zone_marche = "EQUILIBRIUM"
                 resultats.append("🟡 Zone EQUILIBRIUM : prix à 50 %.")
-            resultats.append("🔴 Zone PREMIUM : rechercher des ventes.")
+            
         elif prix_actuel < equilibrium:
             resultats.append("🟢 Zone DISCOUNT : rechercher des achats.")
         else:
