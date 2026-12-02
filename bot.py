@@ -453,7 +453,6 @@ def analyser_smc(bougies):
 
     
     # 4. Détection des balayages de liquidité
-
     historique = bougies[-6:-1]
 
     ancien_high = max(b["high"] for b in historique)
