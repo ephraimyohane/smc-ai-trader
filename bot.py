@@ -451,6 +451,7 @@ def analyser_smc(bougies):
     if not fvg_detecte:
         resultats.append("Aucun FVG détecté.")
 
+    
     # 4. Détection des balayages de liquidité
 
     historique = bougies[-6:-1]
@@ -459,9 +460,8 @@ def analyser_smc(bougies):
     ancien_low = min(b["low"] for b in historique)
 
     derniere = bougies[-1]
-    precedente = bougies[-2]
 
-        # Balayage baissier au-dessus des sommets
+    # Balayage baissier au-dessus des sommets
     sweep_baissier = (
         derniere["high"] > ancien_high
         and derniere["close"] < ancien_high
@@ -473,7 +473,7 @@ def analyser_smc(bougies):
         and derniere["close"] > ancien_low
     )
 
-        if sweep_baissier:
+    if sweep_baissier:
         resultats.append(
             f"🔴 LIQUIDITY SWEEP BAISSIER : balayage au-dessus de {ancien_high}, "
             "puis clôture sous ce niveau."
@@ -487,12 +487,14 @@ def analyser_smc(bougies):
 
     else:
         resultats.append("Aucun balayage de liquidité détecté.")
-    # Préparation du contexte pour la future décision
+
+    # Préparation du contexte
     resultats.append("🧠 CONTEXTE DE MARCHÉ")
     resultats.append(f"Zone actuelle : {zone_marche}")
     resultats.append("⚠️ La zone Premium/Discount ne constitue pas un signal d'entrée.")
-    return "\n".join(resultats)
 
+    return "\n".join(resultats)
+    
 async def testsmc(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
         "🧠 TEST DU MOTEUR SMC\n\n"
