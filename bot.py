@@ -168,14 +168,27 @@ def analyser_smc(bougies):
     if creux:
         resultats.append(f"Dernier swing low : {creux[-1]}")
 
-        # 2. Détection des cassures de structure (BOS)
+      # 2. Détection BOS et CHoCH
 
     derniere = bougies[-1]
     precedente = bougies[-2]
 
     bos_haussier = False
     bos_baissier = False
+    choch_haussier = False
+    choch_baissier = False
 
+    # Détermination simplifiée de la tendance précédente
+    tendance = None
+
+    if len(sommets) >= 2 and len(creux) >= 2:
+        if sommets[-1] > sommets[-2] and creux[-1] > creux[-2]:
+            tendance = "haussiere"
+
+        elif sommets[-1] < sommets[-2] and creux[-1] < creux[-2]:
+            tendance = "baissiere"
+
+    # Cassure haussière
     if sommets:
         dernier_sommet = sommets[-1]
 
@@ -183,11 +196,18 @@ def analyser_smc(bougies):
             derniere["close"] > dernier_sommet
             and precedente["close"] <= dernier_sommet
         ):
-            bos_haussier = True
-            resultats.append(
-                f"📈 BOS HAUSSIER : cassure confirmée au-dessus de {dernier_sommet}."
-            )
+            if tendance == "baissiere":
+                choch_haussier = True
+                resultats.append(
+                    f"🔄 CHoCH HAUSSIER potentiel au-dessus de {dernier_sommet}."
+                )
+            else:
+                bos_haussier = True
+                resultats.append(
+                    f"📈 BOS HAUSSIER potentiel au-dessus de {dernier_sommet}."
+                )
 
+    # Cassure baissière
     if creux:
         dernier_creux = creux[-1]
 
@@ -195,13 +215,24 @@ def analyser_smc(bougies):
             derniere["close"] < dernier_creux
             and precedente["close"] >= dernier_creux
         ):
-            bos_baissier = True
-            resultats.append(
-                f"📉 BOS BAISSIER : cassure confirmée sous {dernier_creux}."
-            )
+            if tendance == "haussiere":
+                choch_baissier = True
+                resultats.append(
+                    f"🔄 CHoCH BAISSIER potentiel sous {dernier_creux}."
+                )
+            else:
+                bos_baissier = True
+                resultats.append(
+                    f"📉 BOS BAISSIER potentiel sous {dernier_creux}."
+                )
 
-    if not bos_haussier and not bos_baissier:
-        resultats.append("Aucun BOS détecté sur la dernière bougie.")
+    if not any([
+        bos_haussier,
+        bos_baissier,
+        choch_haussier,
+        choch_baissier
+    ]):
+        resultats.append("Aucun BOS ou CHoCH détecté sur la dernière bougie.")
 
     # 3. Détection des Fair Value Gaps
     fvg_detecte = False
