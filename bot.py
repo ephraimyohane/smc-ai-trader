@@ -163,6 +163,7 @@ def detecter_idm(bougies):
         )
 
     return "Aucun IDM potentiel détecté."
+        
 def detecter_order_blocks(bougies):
 
     if len(bougies) < 5:
@@ -222,7 +223,7 @@ def detecter_order_blocks(bougies):
                 f"🔴 OB BAISSIER {etat} : {bas} - {haut}"
             )
 
-    if not resultats_ob:
+        if not resultats_ob:
         resultats_ob.append("Aucun Order Block détecté.")
 
     return resultats_ob
@@ -274,17 +275,40 @@ def detecter_choch(bougies):
         return "🟢 CHoCH HAUSSIER potentiel : ancienne structure baissière cassée."
 
     return f"Aucun CHoCH confirmé. Tendance détectée : {tendance}." 
+
 def decider_smc(zone_marche, tendance, choch, balayage, ob, fvg):
 
-    if tendance == "BAISSIERE" and choch == "BAISSIER":
-        if zone_marche == "PREMIUM" and balayage and ob and fvg:
-            return "SELL"
+    zone_marche = (zone_marche or "").upper()
+    tendance = (tendance or "").upper()
+    choch = (choch or "").upper() 
+    balayage = (balayage or "").upper()
+    ob = (ob or "").upper()
+    fvg = (fvg or "").upper()
 
-    if tendance == "HAUSSIERE" and choch == "HAUSSIER":
-        if zone_marche == "DISCOUNT" and balayage and ob and fvg:
-            return "BUY"
+    # Conditions pour une vente
+    if (
+        tendance == "BAISSIERE"
+        and choch == "BAISSIER"
+        and zone_marche == "PREMIUM"
+        and balayage == "BAISSIER"
+        and ob == "BAISSIER"
+        and fvg == "BAISSIER"
+    ):
+        return "SELL"
+
+    # Conditions pour un achat
+    if (
+        tendance == "HAUSSIERE"
+        and choch == "HAUSSIER"
+        and zone_marche == "DISCOUNT"
+        and balayage == "HAUSSIER"
+        and ob == "HAUSSIER"
+        and fvg == "HAUSSIER"
+    ):
+        return "BUY"
 
     return "NO TRADE"
+    
 def analyser_smc(bougies):
     """
     Analyse une liste de bougies OHLC.
@@ -297,11 +321,33 @@ def analyser_smc(bougies):
     resultats = [] 
     # Détection des Order Blocks
     resultats.extend(detecter_order_blocks(bougies))
+            ob_direction = None
+
+    for message in resultats:
+        if "OB BAISSIER VALIDE" in message:
+            ob_direction = "BAISSIER"
+
+        elif "OB HAUSSIER VALIDE" in message:
+            ob_direction = "HAUSSIER"
+
+    for message in resultats:
+        if "OB BAISSIER VALIDE" in message:
+            ob_direction = "BAISSIER"
+
+        elif "OB HAUSSIER VALIDE" in message:
+            ob_direction = "HAUSSIER"
     #  Détection de l'IDM
     resultat_idm = detecter_idm(bougies)
     resultats.append(resultat_idm)
     # Détection du CHoCH
     resultat_choch = detecter_choch(bougies)
+        choch_direction = None
+
+    if "CHoCH BAISSIER" in resultat_choch:
+        choch_direction = "BAISSIER"
+
+    elif "CHoCH HAUSSIER" in resultat_choch:
+        choch_direction = "HAUSSIER"
     resultats.append(resultat_choch)
     # 1. Identification des swings
     sommets = []
@@ -428,13 +474,15 @@ def analyser_smc(bougies):
         resultats.append("Aucun BOS ou CHoCH détecté sur la dernière bougie.")
 
     # 3. Détection des Fair Value Gaps
-    fvg_detecte = False
+        fvg_detecte = False
+        fvg_direction = None
 
     for i in range(2, len(bougies)):
         premiere = bougies[i - 2]
         troisieme = bougies[i]
 
         if premiere["high"] < troisieme["low"]:
+            fvg_direction = "HAUSSIER"
             resultats.append(
                 f"🟢 FVG haussier potentiel : "
                 f"{premiere['high']} - {troisieme['low']}"
@@ -442,6 +490,7 @@ def analyser_smc(bougies):
             fvg_detecte = True
 
         elif premiere["low"] > troisieme["high"]:
+            fvg_direction = "BAISSIER"
             resultats.append(
                 f"🔴 FVG baissier potentiel : "
                 f"{troisieme['high']} - {premiere['low']}"
@@ -472,7 +521,13 @@ def analyser_smc(bougies):
         derniere["low"] < ancien_low
         and derniere["close"] > ancien_low
     )
+    balayage_direction = None
 
+    if sweep_baissier:
+        balayage_direction = "BAISSIER"
+
+    elif sweep_haussier:
+        balayage_direction = "HAUSSIER"
     if sweep_baissier:
         resultats.append(
             f"🔴 LIQUIDITY SWEEP BAISSIER : balayage au-dessus de {ancien_high}, "
@@ -487,6 +542,19 @@ def analyser_smc(bougies):
 
     else:
         resultats.append("Aucun balayage de liquidité détecté.")
+        
+    # Préparation des variables de décision
+    signal_final = decider_smc(
+        zone_marche,
+        tendance,
+        choch_direction,
+        balayage_direction,
+        ob_direction,
+        fvg_direction
+       )
+
+    resultats.append("🎯 DÉCISION DU MOTEUR SMC")
+    resultats.append(f"Signal : {signal_final}")
 
     # Préparation du contexte
     resultats.append("🧠 CONTEXTE DE MARCHÉ")
