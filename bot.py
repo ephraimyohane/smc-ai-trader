@@ -234,7 +234,8 @@ def analyser_smc(bougies):
     if len(bougies) < 7:
         return "Il faut au moins 7 bougies pour commencer l'analyse."
 
-    resultats = []
+    resultats = [] 
+    
     #  Détection de l'IDM
     resultat_idm = detecter_idm(bougies)
     resultats.append(resultat_idm)
