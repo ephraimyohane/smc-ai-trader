@@ -162,6 +162,69 @@ def detecter_idm(bougies):
         )
 
     return "Aucun IDM potentiel détecté."
+def detecter_order_blocks(bougies):
+
+    if len(bougies) < 5:
+        return ["Données insuffisantes pour détecter les OB."]
+
+    resultats_ob = []
+
+    # Analyse des anciennes bougies
+    for i in range(1, len(bougies) - 1):
+
+        bougie = bougies[i]
+        suivante = bougies[i + 1]
+
+        # OB haussier : bougie baissière suivie d'une impulsion haussière
+        if (
+            bougie["close"] < bougie["open"]
+            and suivante["close"] > suivante["open"]
+            and suivante["close"] > bougie["high"]
+        ):
+            haut = bougie["high"]
+            bas = bougie["low"]
+            prix = bougies[-1]["close"]
+
+            if prix < bas:
+                etat = "INVALIDÉ"
+
+            elif bas <= prix <= haut:
+                etat = "MITIGÉ"
+
+            else:
+                etat = "VALIDE"
+
+            resultats_ob.append(
+                f"🟢 OB HAUSSIER {etat} : {bas} - {haut}"
+            )
+
+        # OB baissier : bougie haussière suivie d'une impulsion baissière
+        elif (
+            bougie["close"] > bougie["open"]
+            and suivante["close"] < suivante["open"]
+            and suivante["close"] < bougie["low"]
+        ):
+            haut = bougie["high"]
+            bas = bougie["low"]
+            prix = bougies[-1]["close"]
+
+            if prix > haut:
+                etat = "INVALIDÉ"
+
+            elif bas <= prix <= haut:
+                etat = "MITIGÉ"
+
+            else:
+                etat = "VALIDE"
+
+            resultats_ob.append(
+                f"🔴 OB BAISSIER {etat} : {bas} - {haut}"
+            )
+
+    if not resultats_ob:
+        resultats_ob.append("Aucun Order Block détecté.")
+
+    return resultats_ob
 def analyser_smc(bougies):
     """
     Analyse une liste de bougies OHLC.
@@ -354,7 +417,8 @@ async def demo(update: Update, context: ContextTypes.DEFAULT_TYPE):
     ]
 
     resultat = analyser_smc(bougies)
-
+    # Détection des Order Blocks
+    resultats.extend(detecter_order_blocks(bougies))
     await update.message.reply_text(
         "🧪 TEST DU MOTEUR SMC\n"
         "Actif fictif : EURUSD\n"
