@@ -114,22 +114,38 @@ REPONSES = {
     ),
 }
 
-async def repondre(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    question = update.message.text.lower()
 
+async def repondre(update: Update, context: ContextTypes.DEFAULT_TYPE):
+
+    question = update.message.text.lower().strip()
+
+    # 1. Conversation et politesse
+    reponse = repondre_conversation(question)
+
+    if reponse:
+        await update.message.reply_text(reponse)
+        return
+
+    # 2. Réponses prédéfinies sur le SMC
     for mot, reponse in REPONSES.items():
         if mot in question:
             await update.message.reply_text(reponse)
             return
 
+    # 3. Réponse par défaut
     await update.message.reply_text(
-        "🤖 J'ai reçu ta question !\n\n"
-        "Je suis encore en apprentissage. "
-        "Pour le moment, je peux expliquer les bases "
-        "du SMC : BOS, CHoCH, FVG, Order Blocks "
-        "et liquidité.\n\n"
-        "Essaie /aide pour voir mes commandes."
+        "🤖 J'ai bien reçu votre message !\n\n"
+        "Je suis SMC AI TRADER, votre assistant "
+        "spécialisé en Smart Money Concepts.\n\n"
+        "Je peux vous aider avec :\n"
+        "📊 BOS et CHoCH\n"
+        "💧 Liquidité et IDM\n"
+        "📦 Order Blocks\n"
+        "🟢 FVG\n"
+        "📈 Premium et Discount\n\n"
+        "Essayez /aide pour découvrir mes commandes."
     )
+    
 def detecter_idm(bougies):
 
     if len(bougies) < 7:
@@ -617,7 +633,33 @@ async def demo(update: Update, context: ContextTypes.DEFAULT_TYPE):
         + resultat
         + "\n\n⚠️ Données fictives : aucun signal réel."
          )
-    
+def repondre_conversation(message):
+
+    message = message.lower().strip()
+
+    if any(mot in message for mot in ["bonjour", "salut", "coucou"]):
+        return "👋 Bonjour ! Ravi de vous retrouver. Prêt pour une nouvelle analyse SMC ?"
+
+    elif any(mot in message for mot in ["bonsoir", "bonne soirée"]):
+        return "🌙 Bonsoir ! Bienvenue sur SMC AI TRADER. Comment puis-je vous aider ?"
+
+    elif "merci" in message:
+        return "😊 Avec plaisir ! Restez discipliné et prudent dans votre trading."
+
+    elif any(mot in message for mot in ["bonne nuit", "dors bien"]):
+        return "🌙 Bonne nuit ! Reposez-vous bien. À bientôt !"
+
+    elif any(mot in message for mot in ["comment vas-tu", "ça va", "comment tu vas"]):
+        return "🤖 Je fonctionne parfaitement, merci ! Et vous, prêt pour le marché ?"
+
+    elif any(mot in message for mot in ["au revoir", "à bientôt", "bye"]):
+        return "👋 À bientôt ! Gardez toujours une bonne discipline de trading."
+
+    elif any(mot in message for mot in ["qui es-tu", "présente-toi", "ton nom"]):
+        return "🤖 Je suis SMC AI TRADER, votre assistant d'analyse spécialisé en Smart Money Concepts sur M15."
+
+    else:
+        return None    
 def main():
     if not TOKEN:
         raise RuntimeError("Token Telegram manquant.")
