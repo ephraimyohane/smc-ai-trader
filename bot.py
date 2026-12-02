@@ -231,6 +231,30 @@ async def testsmc(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "⚠️ Ce test vérifie le moteur, pas un signal de trading réel."
     )
     
+async def demo(update: Update, context: ContextTypes.DEFAULT_TYPE):
+
+    bougies = [
+        {"open": 1.1000, "high": 1.1010, "low": 1.0990, "close": 1.1005},
+        {"open": 1.1005, "high": 1.1020, "low": 1.1000, "close": 1.1015},
+        {"open": 1.1015, "high": 1.1030, "low": 1.1010, "close": 1.1025},
+        {"open": 1.1025, "high": 1.1040, "low": 1.1020, "close": 1.1035},
+        {"open": 1.1035, "high": 1.1060, "low": 1.1030, "close": 1.1045},
+        {"open": 1.1045, "high": 1.1040, "low": 1.1020, "close": 1.1025},
+        {"open": 1.1025, "high": 1.1030, "low": 1.1010, "close": 1.1020},
+        {"open": 1.1020, "high": 1.1040, "low": 1.1020, "close": 1.1030},
+        {"open": 1.1030, "high": 1.1080, "low": 1.1040, "close": 1.1070},
+    ]
+
+    resultat = analyser_smc(bougies)
+
+    await update.message.reply_text(
+        "🧪 TEST DU MOTEUR SMC\n"
+        "Actif fictif : EURUSD\n"
+        "Timeframe : M15\n\n"
+        + resultat
+        + "\n\n⚠️ Données fictives : aucun signal réel."
+         )
+    
 def main():
     if not TOKEN:
         raise RuntimeError("Token Telegram manquant.")
@@ -246,7 +270,7 @@ def main():
     app.add_handler(
         MessageHandler(filters.TEXT & ~filters.COMMAND, repondre)
     )
-
+    app.add_handler(CommandHandler("demo", demo))
     app.run_webhook(
         listen="0.0.0.0",
         port=int(os.environ.get("PORT", 10000)),
