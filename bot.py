@@ -171,13 +171,12 @@ def detecter_order_blocks(bougies):
 
     resultats_ob = []
 
-    # Analyse des anciennes bougies
     for i in range(1, len(bougies) - 1):
 
         bougie = bougies[i]
         suivante = bougies[i + 1]
 
-        # OB haussier : bougie baissière suivie d'une impulsion haussière
+        # OB haussier
         if (
             bougie["close"] < bougie["open"]
             and suivante["close"] > suivante["open"]
@@ -189,10 +188,8 @@ def detecter_order_blocks(bougies):
 
             if prix < bas:
                 etat = "INVALIDÉ"
-
             elif bas <= prix <= haut:
                 etat = "MITIGÉ"
-
             else:
                 etat = "VALIDE"
 
@@ -200,7 +197,7 @@ def detecter_order_blocks(bougies):
                 f"🟢 OB HAUSSIER {etat} : {bas} - {haut}"
             )
 
-        # OB baissier : bougie haussière suivie d'une impulsion baissière
+        # OB baissier
         elif (
             bougie["close"] > bougie["open"]
             and suivante["close"] < suivante["open"]
@@ -212,10 +209,8 @@ def detecter_order_blocks(bougies):
 
             if prix > haut:
                 etat = "INVALIDÉ"
-
             elif bas <= prix <= haut:
                 etat = "MITIGÉ"
-
             else:
                 etat = "VALIDE"
 
@@ -223,7 +218,7 @@ def detecter_order_blocks(bougies):
                 f"🔴 OB BAISSIER {etat} : {bas} - {haut}"
             )
 
-   if not resultats_ob: 
+    if not resultats_ob:
         resultats_ob.append("Aucun Order Block détecté.")
 
     return resultats_ob
@@ -321,7 +316,7 @@ def analyser_smc(bougies):
     resultats = [] 
     # Détection des Order Blocks
     resultats.extend(detecter_order_blocks(bougies))
-          ob_direction = None
+    ob_direction = None
 
     for message in resultats:
         if "OB BAISSIER VALIDE" in message:
