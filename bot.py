@@ -45,7 +45,6 @@ async def actifs(update: Update, context: ContextTypes.DEFAULT_TYPE):
         f"{liste}\n\n"
         "Timeframe principal : M15."
     )
-    )
 
 async def status(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
