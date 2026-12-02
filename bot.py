@@ -242,7 +242,7 @@ def main():
     app.add_handler(CommandHandler("actifs", actifs))
     app.add_handler(CommandHandler("status", status))
     app.add_handler(CommandHandler("aide", aide))
-
+app.add_handler(CommandHandler("testsmc", testsmc))
     app.add_handler(
         MessageHandler(filters.TEXT & ~filters.COMMAND, repondre)
     )
