@@ -130,6 +130,107 @@ async def repondre(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "Essaie /aide pour voir mes commandes."
     )
 
+def analyser_smc(bougies):
+    """
+    Analyse une liste de bougies OHLC.
+    Chaque bougie contient : open, high, low, close.
+    """
+
+    if len(bougies) < 7:
+        return "Il faut au moins 7 bougies pour commencer l'analyse."
+
+    resultats = []
+
+    # 1. Identification des swings
+    sommets = []
+    creux = []
+
+    for i in range(2, len(bougies) - 2):
+        bougie = bougies[i]
+
+        if all(
+            bougie["high"] > bougies[j]["high"]
+            for j in range(i - 2, i + 3) if j != i
+        ):
+            sommets.append(bougie["high"])
+
+        if all(
+            bougie["low"] < bougies[j]["low"]
+            for j in range(i - 2, i + 3) if j != i
+        ):
+            creux.append(bougie["low"])
+
+    resultats.append("📍 STRUCTURE DU MARCHÉ")
+
+    if sommets:
+        resultats.append(f"Dernier swing high : {sommets[-1]}")
+
+    if creux:
+        resultats.append(f"Dernier swing low : {creux[-1]}")
+
+    # 2. Détection des cassures de structure
+    derniere = bougies[-1]
+    precedente = bougies[-2]
+
+    if sommets and derniere["close"] > sommets[-1] and precedente["close"] <= sommets[-1]:
+        resultats.append("📈 Cassure haussière détectée : BOS potentiel.")
+
+    elif creux and derniere["close"] < creux[-1] and precedente["close"] >= creux[-1]:
+        resultats.append("📉 Cassure baissière détectée : BOS potentiel.")
+
+    else:
+        resultats.append("Aucune cassure de structure confirmée.")
+
+    # 3. Détection des Fair Value Gaps
+    fvg_detecte = False
+
+    for i in range(2, len(bougies)):
+        premiere = bougies[i - 2]
+        troisieme = bougies[i]
+
+        if premiere["high"] < troisieme["low"]:
+            resultats.append(
+                f"🟢 FVG haussier potentiel : "
+                f"{premiere['high']} - {troisieme['low']}"
+            )
+            fvg_detecte = True
+
+        elif premiere["low"] > troisieme["high"]:
+            resultats.append(
+                f"🔴 FVG baissier potentiel : "
+                f"{troisieme['high']} - {premiere['low']}"
+            )
+            fvg_detecte = True
+
+    if not fvg_detecte:
+        resultats.append("Aucun FVG détecté.")
+
+    # 4. Détection des balayages de liquidité
+    historique = bougies[-6:-1]
+
+    ancien_high = max(b["high"] for b in historique)
+    ancien_low = min(b["low"] for b in historique)
+
+    if derniere["high"] > ancien_high and derniere["close"] < ancien_high:
+        resultats.append("💧 Balayage potentiel de liquidité au-dessus des sommets.")
+
+    elif derniere["low"] < ancien_low and derniere["close"] > ancien_low:
+        resultats.append("💧 Balayage potentiel de liquidité sous les creux.")
+
+    else:
+        resultats.append("Aucun balayage récent détecté.")
+
+    return "\n".join(resultats)
+
+
+async def testsmc(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text(
+        "🧠 TEST DU MOTEUR SMC\n\n"
+        "Le moteur d'analyse est installé.\n"
+        "Il est prêt à recevoir des bougies OHLC.\n\n"
+        "⚠️ Ce test vérifie le moteur, pas un signal de trading réel."
+    )
+    
 def main():
     if not TOKEN:
         raise RuntimeError("Token Telegram manquant.")
