@@ -333,7 +333,7 @@ def analyser_smc(bougies):
             ob_direction = "HAUSSIER"
     #  Détection de l'IDM
     resultat_idm = detecter_idm(bougies)
-        resultats.append(resultat_idm)
+    resultats.append(resultat_idm)
 
     # Détection du CHoCH
     resultat_choch = detecter_choch(bougies)
