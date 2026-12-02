@@ -273,7 +273,18 @@ def detecter_choch(bougies):
     if tendance == "BAISSIERE" and prix > dernier_high:
         return "🟢 CHoCH HAUSSIER potentiel : ancienne structure baissière cassée."
 
-    return f"Aucun CHoCH confirmé. Tendance détectée : {tendance}."
+    return f"Aucun CHoCH confirmé. Tendance détectée : {tendance}." 
+def decider_smc(zone_marche, tendance, choch, balayage, ob, fvg):
+
+    if tendance == "BAISSIERE" and choch == "BAISSIER":
+        if zone_marche == "PREMIUM" and balayage and ob and fvg:
+            return "SELL"
+
+    if tendance == "HAUSSIERE" and choch == "HAUSSIER":
+        if zone_marche == "DISCOUNT" and balayage and ob and fvg:
+            return "BUY"
+
+    return "NO TRADE"
 def analyser_smc(bougies):
     """
     Analyse une liste de bougies OHLC.
@@ -310,7 +321,7 @@ def analyser_smc(bougies):
             for j in range(i - 2, i + 3) if j != i
         ):
             creux.append(bougie["low"])
-     # Détection Premium / Discount
+    # Détection Premium / Discount
     zone_marche = "INDETERMINEE"
 
     if sommets and creux:
@@ -326,20 +337,23 @@ def analyser_smc(bougies):
 
             if prix_actuel > equilibrium:
                 zone_marche = "PREMIUM"
-                resultats.append("🔴 Zone PREMIUM : contexte favorable aux ventes.")
+                resultats.append(
+                    "🔴 Zone PREMIUM : contexte favorable aux ventes."
+                )
+
             elif prix_actuel < equilibrium:
                 zone_marche = "DISCOUNT"
-                resultats.append("🟢 Zone DISCOUNT : contexte favorable aux achats.")
+                resultats.append(
+                    "🟢 Zone DISCOUNT : contexte favorable aux achats."
+                )
+
             else:
                 zone_marche = "EQUILIBRIUM"
-                resultats.append("🟡 Zone EQUILIBRIUM : prix à 50 %.")
-            
-        elif prix_actuel < equilibrium:
-            resultats.append("🟢 Zone DISCOUNT : rechercher des achats.")
-        else:
-            resultats.append("🟡 Zone EQUILIBRIUM : prix à 50 %.") 
-            
-            resultats.append("📍 STRUCTURE DU MARCHÉ")
+                resultats.append(
+                    "🟡 Zone EQUILIBRIUM : prix à 50 %."
+                )
+
+         resultats.append("📍 STRUCTURE DU MARCHÉ")
 
     if sommets:
         resultats.append(f"Dernier swing high : {sommets[-1]}")
@@ -447,27 +461,27 @@ def analyser_smc(bougies):
     derniere = bougies[-1]
     precedente = bougies[-2]
 
-    # Balayage au-dessus des sommets
-    sweep_haussier = (
+        # Balayage baissier au-dessus des sommets
+    sweep_baissier = (
         derniere["high"] > ancien_high
         and derniere["close"] < ancien_high
     )
 
-    # Balayage sous les creux
-    sweep_baissier = (
+    # Balayage haussier sous les creux
+    sweep_haussier = (
         derniere["low"] < ancien_low
         and derniere["close"] > ancien_low
     )
 
-    if sweep_haussier:
+        if sweep_baissier:
         resultats.append(
-            f"💧 LIQUIDITY SWEEP : balayage au-dessus de {ancien_high}, "
+            f"🔴 LIQUIDITY SWEEP BAISSIER : balayage au-dessus de {ancien_high}, "
             "puis clôture sous ce niveau."
         )
 
-    elif sweep_baissier:
+    elif sweep_haussier:
         resultats.append(
-            f"💧 LIQUIDITY SWEEP : balayage sous {ancien_low}, "
+            f"🟢 LIQUIDITY SWEEP HAUSSIER : balayage sous {ancien_low}, "
             "puis clôture au-dessus de ce niveau."
         )
 
