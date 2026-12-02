@@ -496,12 +496,33 @@ def analyser_smc(bougies):
     return "\n".join(resultats)
     
 async def testsmc(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    
+    bougies = [
+        {"open": 1.1000, "high": 1.1010, "low": 1.0990, "close": 1.1005},
+        {"open": 1.1005, "high": 1.1020, "low": 1.1000, "close": 1.1015},
+        {"open": 1.1015, "high": 1.1030, "low": 1.1010, "close": 1.1025},
+        {"open": 1.1025, "high": 1.1040, "low": 1.1020, "close": 1.1035},
+        {"open": 1.1035, "high": 1.1060, "low": 1.1030, "close": 1.1045},
+        {"open": 1.1045, "high": 1.1040, "low": 1.1020, "close": 1.1025},
+        {"open": 1.1025, "high": 1.1030, "low": 1.1010, "close": 1.1020},
+        {"open": 1.1020, "high": 1.1040, "low": 1.1020, "close": 1.1030},
+        {"open": 1.1030, "high": 1.1080, "low": 1.1040, "close": 1.1070},
+        {"open": 1.1070, "high": 1.1070, "low": 1.1050, "close": 1.1060},
+        {"open": 1.1060, "high": 1.1060, "low": 1.1030, "close": 1.1040},
+        {"open": 1.1040, "high": 1.1050, "low": 1.1020, "close": 1.1030},
+        {"open": 1.1030, "high": 1.1090, "low": 1.1030, "close": 1.1080},
+        {"open": 1.1080, "high": 1.1080, "low": 1.1040, "close": 1.1060},
+        {"open": 1.1060, "high": 1.1070, "low": 1.1010, "close": 1.1015},
+    ]
+
+    resultat = analyser_smc(bougies)
+
     await update.message.reply_text(
-        "🧠 TEST DU MOTEUR SMC\n\n"
-        "Le moteur d'analyse est installé.\n"
-        "Il est prêt à recevoir des bougies OHLC.\n\n"
-        "⚠️ Ce test vérifie le moteur, pas un signal de trading réel."
+        "🧪 TEST DU MOTEUR SMC\n\n"
+        + resultat
+        + "\n\n⚠️ Données fictives : aucun signal réel."
     )
+    
     
 async def demo(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
