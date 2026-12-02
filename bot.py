@@ -129,7 +129,39 @@ async def repondre(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "et liquidité.\n\n"
         "Essaie /aide pour voir mes commandes."
     )
+def detecter_idm(bougies):
 
+    if len(bougies) < 7:
+        return "Données insuffisantes pour détecter un IDM."
+
+    historique = bougies[-7:-1]
+
+    ancien_high = max(b["high"] for b in historique)
+    ancien_low = min(b["low"] for b in historique)
+
+    derniere = bougies[-1]
+
+    # Prise de liquidité au-dessus d'un sommet interne
+    if (
+        derniere["high"] > ancien_high
+        and derniere["close"] < ancien_high
+    ):
+        return (
+            "🎯 IDM potentiel : prise de liquidité au-dessus "
+            "d'un sommet interne."
+        )
+
+    # Prise de liquidité sous un creux interne
+    if (
+        derniere["low"] < ancien_low
+        and derniere["close"] > ancien_low
+    ):
+        return (
+            "🎯 IDM potentiel : prise de liquidité sous "
+            "un creux interne."
+        )
+
+    return "Aucun IDM potentiel détecté."
 def analyser_smc(bougies):
     """
     Analyse une liste de bougies OHLC.
@@ -140,7 +172,9 @@ def analyser_smc(bougies):
         return "Il faut au moins 7 bougies pour commencer l'analyse."
 
     resultats = []
-
+    #  Détection de l'IDM
+    resultat_idm = detecter_idm(bougies)
+    resultats.append(resultat_idm)
     # 1. Identification des swings
     sommets = []
     creux = []
