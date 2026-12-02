@@ -259,7 +259,23 @@ def analyser_smc(bougies):
             for j in range(i - 2, i + 3) if j != i
         ):
             creux.append(bougie["low"])
+    # Détection Premium / Discount
+    if sommets and creux:
+        swing_high = sommets[-1]
+        swing_low = creux[-1]
+        equilibrium = (swing_high + swing_low) / 2
+        prix_actuel = bougies[-1]["close"]
 
+        resultats.append("📊 ZONE PREMIUM / DISCOUNT")
+        resultats.append(f"Equilibrium : {equilibrium:.5f}")
+
+        if prix_actuel > equilibrium:
+            resultats.append("🔴 Zone PREMIUM : rechercher des ventes.")
+        elif prix_actuel < equilibrium:
+            resultats.append("🟢 Zone DISCOUNT : rechercher des achats.")
+        else:
+            resultats.append("🟡 Zone EQUILIBRIUM : prix à 50 %.") 
+            
     resultats.append("📍 STRUCTURE DU MARCHÉ")
 
     if sommets:
