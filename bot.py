@@ -230,19 +230,38 @@ def detecter_choch(bougies):
     if len(bougies) < 7:
         return "Données insuffisantes pour détecter un CHoCH."
 
-    historique = bougies[-7:-1]
-    derniere = bougies[-1]
+    sommets = []
+    creux = []
 
-    ancien_high = max(b["high"] for b in historique)
-    ancien_low = min(b["low"] for b in historique)
+    for i in range(2, len(bougies) - 2):
+        bougie = bougies[i]
 
-    if derniere["close"] > ancien_high:
-        return "🟢 CHoCH HAUSSIER potentiel : cassure de structure vers le haut."
+        if all(
+            bougie["high"] > bougies[j]["high"]
+            for j in range(i - 2, i + 3) if j != i
+        ):
+            sommets.append(bougie["high"])
 
-    if derniere["close"] < ancien_low:
-        return "🔴 CHoCH BAISSIER potentiel : cassure de structure vers le bas."
+        if all(
+            bougie["low"] < bougies[j]["low"]
+            for j in range(i - 2, i + 3) if j != i
+        ):
+            creux.append(bougie["low"])
 
-    return "Aucun CHoCH potentiel détecté."
+    if len(sommets) < 2 or len(creux) < 2:
+        return "Swings insuffisants pour confirmer un CHoCH."
+
+    dernier_high = sommets[-1]
+    dernier_low = creux[-1]
+    prix = bougies[-1]["close"]
+
+    if prix > dernier_high:
+        return "🟢 CHoCH HAUSSIER potentiel : cassure du dernier swing high."
+
+    if prix < dernier_low:
+        return "🔴 CHoCH BAISSIER potentiel : cassure du dernier swing low."
+
+    return "Aucun CHoCH confirmé."
 def analyser_smc(bougies):
     """
     Analyse une liste de bougies OHLC.
