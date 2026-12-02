@@ -333,16 +333,18 @@ def analyser_smc(bougies):
             ob_direction = "HAUSSIER"
     #  Détection de l'IDM
     resultat_idm = detecter_idm(bougies)
-    resultats.append(resultat_idm)
+        resultats.append(resultat_idm)
+
     # Détection du CHoCH
     resultat_choch = detecter_choch(bougies)
-        choch_direction = None
+    choch_direction = None
 
     if "CHoCH BAISSIER" in resultat_choch:
         choch_direction = "BAISSIER"
 
     elif "CHoCH HAUSSIER" in resultat_choch:
         choch_direction = "HAUSSIER"
+
     resultats.append(resultat_choch)
     # 1. Identification des swings
     sommets = []
