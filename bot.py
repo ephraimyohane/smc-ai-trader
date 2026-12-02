@@ -168,18 +168,40 @@ def analyser_smc(bougies):
     if creux:
         resultats.append(f"Dernier swing low : {creux[-1]}")
 
-    # 2. Détection des cassures de structure
+        # 2. Détection des cassures de structure (BOS)
+
     derniere = bougies[-1]
     precedente = bougies[-2]
 
-    if sommets and derniere["close"] > sommets[-1] and precedente["close"] <= sommets[-1]:
-        resultats.append("📈 Cassure haussière détectée : BOS potentiel.")
+    bos_haussier = False
+    bos_baissier = False
 
-    elif creux and derniere["close"] < creux[-1] and precedente["close"] >= creux[-1]:
-        resultats.append("📉 Cassure baissière détectée : BOS potentiel.")
+    if sommets:
+        dernier_sommet = sommets[-1]
 
-    else:
-        resultats.append("Aucune cassure de structure confirmée.")
+        if (
+            derniere["close"] > dernier_sommet
+            and precedente["close"] <= dernier_sommet
+        ):
+            bos_haussier = True
+            resultats.append(
+                f"📈 BOS HAUSSIER : cassure confirmée au-dessus de {dernier_sommet}."
+            )
+
+    if creux:
+        dernier_creux = creux[-1]
+
+        if (
+            derniere["close"] < dernier_creux
+            and precedente["close"] >= dernier_creux
+        ):
+            bos_baissier = True
+            resultats.append(
+                f"📉 BOS BAISSIER : cassure confirmée sous {dernier_creux}."
+            )
+
+    if not bos_haussier and not bos_baissier:
+        resultats.append("Aucun BOS détecté sur la dernière bougie.")
 
     # 3. Détection des Fair Value Gaps
     fvg_detecte = False
