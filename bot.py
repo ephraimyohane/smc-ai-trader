@@ -23,12 +23,11 @@ MARCHES = ["EURUSD", "FLIPX1", "FLIPX2", "FLIPX3", "FLIPX4", "FLIPX5", "FX V20"]
 API_KEY = os.getenv("TWELVE_DATA_API_KEY")
 
 
-def recuperer_bougies_forex(symbole="EUR/USD"):
-    url = "https://api.twelvedata.com/time_series"
+def recuperer_bougies_forex(symbole="EUR/USD", intervalle="15min"):
 
     parametres = {
         "symbol": symbole,
-        "interval": "15min",
+        "interval": intervalle,
         "outputsize": 100,
         "apikey": API_KEY,
         "timezone": "UTC"
@@ -62,7 +61,8 @@ def recuperer_bougies_forex(symbole="EUR/USD"):
             "%Y-%m-%d %H:%M:%S"
         ).replace(tzinfo=ZoneInfo("UTC"))
 
-        fin_utc = debut_utc + timedelta(minutes=15)
+        duree = 60 if intervalle == "1h" else 15
+fin_utc = debut_utc + timedelta(minutes=duree)
 
         # Ignorer les bougies non clôturées
         if fin_utc > maintenant:
@@ -128,29 +128,55 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
 async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
         "⏳ Analyse SMC en cours...\n"
-        "Récupération des 100 bougies EUR/USD en M15."
+        "Récupération des données H1 et M15."
     )
 
-    bougies, erreur = recuperer_bougies_forex("EUR/USD")
+    # Récupération M15
+    bougies_m15, erreur_m15 = recuperer_bougies_forex(
+        "EUR/USD",
+        intervalle="15min"
+    )
 
-    if erreur:
+    # Récupération H1
+    bougies_h1, erreur_h1 = recuperer_bougies_forex(
+        "EUR/USD",
+        intervalle="1h"
+    )
+
+    # Vérification des erreurs
+    if erreur_m15:
         await update.message.reply_text(
-            f"❌ Impossible de récupérer les données : {erreur}"
+            f"❌ Erreur M15 : {erreur_m15}"
         )
         return
 
-    if not bougies or len(bougies) < 20:
+    if erreur_h1:
         await update.message.reply_text(
-            "❌ Données insuffisantes pour une analyse fiable."
+            f"❌ Erreur H1 : {erreur_h1}"
         )
         return
 
-    resultat = analyser_smc(bougies)
+    # Vérification des données
+    if not bougies_m15 or len(bougies_m15) < 20:
+        await update.message.reply_text(
+            "❌ Données M15 insuffisantes."
+        )
+        return
+
+    if not bougies_h1 or len(bougies_h1) < 20:
+        await update.message.reply_text(
+            "❌ Données H1 insuffisantes."
+        )
+        return
+
+    # Analyse actuelle sur M15
+    resultat = analyser_smc(bougies_m15)
 
     rapport = (
         "📊 ANALYSE SMC — EUR/USD\n"
         "⏱ Timeframe : M15\n"
-        f"📈 Bougies analysées : {len(bougies)}\n\n"
+        f"📈 Bougies M15 : {len(bougies_m15)}\n"
+        f"📊 Bougies H1 récupérées : {len(bougies_h1)}\n\n"
         + resultat
     )
 
@@ -158,6 +184,7 @@ async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text(
             rapport[i:i + 4000]
         )
+        
 async def actifs(update: Update, context: ContextTypes.DEFAULT_TYPE):
     liste = "\n".join(
         f"{i}. {marche}"
