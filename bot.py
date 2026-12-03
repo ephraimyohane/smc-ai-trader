@@ -868,7 +868,7 @@ def analyser_smc(bougies):
     resultats.append(f"Stratégie : {signal_final['strategie']}")
     resultats.append(f"Score : {signal_final['score']}/100")
     resultats.append(f"Niveau : {signal_final['niveau']}") 
-    for raison in signal_final["raisons"]:
+       for raison in signal_final["raisons"]:
     resultats.append(f"⚠️ {raison}") 
     # Préparation du contexte
     resultats.append("🧠 CONTEXTE DE MARCHÉ")
