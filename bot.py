@@ -728,19 +728,36 @@ def analyser_smc(bougies):
     if creux:
         resultats.append(f"Dernier swing low : {creux[-1]}")
 
+    
     # 2. Détection des BOS
     derniere = bougies[-1]
     precedente = bougies[-2]
 
     bos_haussier = False
     bos_baissier = False
-    
+
+    if sommets and derniere["close"] > sommets[-1]:
+        bos_haussier = True
+        resultats.append(
+            f"🟢 BOS HAUSSIER : clôture au-dessus de {sommets[-1]}"
+        )
+
+    elif creux and derniere["close"] < creux[-1]:
+        bos_baissier = True
+        resultats.append(
+            f"🔴 BOS BAISSIER : clôture sous {creux[-1]}"
+        )
+
+    else:
+        resultats.append("Aucun BOS détecté sur la dernière bougie.")
+
     resultats.append(
         f"🔎 Derniers sommets : {sommets[-4:]}"
     )
     resultats.append(
         f"🔎 Derniers creux : {creux[-4:]}"
-                )
+    )
+    
     # Détermination de la tendance
     tendance = None
 
