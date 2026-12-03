@@ -69,7 +69,7 @@ def recuperer_bougies_forex(symbole="EUR/USD"):
             continue
 
         heure_locale = debut_utc.astimezone(
-            ZoneInfo("Africa/Kinshasa")
+            ZoneInfo("Africa/Lubumbashi")
         )
 
         bougies.append({
