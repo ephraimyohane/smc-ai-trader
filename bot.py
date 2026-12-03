@@ -304,17 +304,28 @@ def detecter_idm(bougies):
 
     return "Aucun IDM potentiel détecté."
         
+
+            resultats_ob.append(
+                f"🔴 OB BAISSIER {etat} : {bas} - {haut}"
+            )
+
+    if not resultats_ob:
 def detecter_order_blocks(bougies):
 
     if len(bougies) < 5:
         return ["Données insuffisantes pour détecter les OB."]
 
-    resultats_ob = []
+    order_blocks = []
 
-    for i in range(1, len(bougies) - 1):
+    # Examiner les 20 dernières bougies
+    debut = max(1, len(bougies) - 21)
+
+    for i in range(debut, len(bougies) - 1):
 
         bougie = bougies[i]
         suivante = bougies[i + 1]
+
+        direction = None
 
         # OB haussier
         if (
@@ -322,20 +333,7 @@ def detecter_order_blocks(bougies):
             and suivante["close"] > suivante["open"]
             and suivante["close"] > bougie["high"]
         ):
-            haut = bougie["high"]
-            bas = bougie["low"]
-            prix = bougies[-1]["close"]
-
-            if prix < bas:
-                etat = "INVALIDÉ"
-            elif bas <= prix <= haut:
-                etat = "MITIGÉ"
-            else:
-                etat = "VALIDE"
-
-            resultats_ob.append(
-                f"🟢 OB HAUSSIER {etat} : {bas} - {haut}"
-            )
+            direction = "HAUSSIER"
 
         # OB baissier
         elif (
@@ -343,23 +341,84 @@ def detecter_order_blocks(bougies):
             and suivante["close"] < suivante["open"]
             and suivante["close"] < bougie["low"]
         ):
-            haut = bougie["high"]
-            bas = bougie["low"]
-            prix = bougies[-1]["close"]
+            direction = "BAISSIER"
 
-            if prix > haut:
-                etat = "INVALIDÉ"
-            elif bas <= prix <= haut:
-                etat = "MITIGÉ"
+        if direction is None:
+            continue
+
+        haut = bougie["high"]
+        bas = bougie["low"]
+
+        invalide = False
+        mitige = False
+
+        # Vérifier les bougies suivantes
+        for j in range(i + 2, len(bougies)):
+
+            apres = bougies[j]
+
+            if direction == "HAUSSIER":
+
+                if apres["close"] < bas:
+                    invalide = True
+                    break
+
+                if (
+                    apres["low"] <= haut
+                    and apres["high"] >= bas
+                ):
+                    mitige = True
+
             else:
-                etat = "VALIDE"
 
-            resultats_ob.append(
-                f"🔴 OB BAISSIER {etat} : {bas} - {haut}"
-            )
+                if apres["close"] > haut:
+                    invalide = True
+                    break
+
+                if (
+                    apres["high"] >= bas
+                    and apres["low"] <= haut
+                ):
+                    mitige = True
+
+        if invalide:
+            continue
+
+        etat = "MITIGÉ" if mitige else "VALIDE"
+
+        order_blocks.append({
+            "direction": direction,
+            "etat": etat,
+            "haut": haut,
+            "bas": bas,
+            "indice": i
+        })
+
+    # Garder les 3 OB les plus récents
+    order_blocks = sorted(
+        order_blocks,
+        key=lambda ob: ob["indice"],
+        reverse=True
+    )[:3]
+
+    resultats_ob = []
+
+    for ob in order_blocks:
+
+        symbole = (
+            "🟢" if ob["direction"] == "HAUSSIER"
+            else "🔴"
+        )
+
+        resultats_ob.append(
+            f"{symbole} OB {ob['direction']} "
+            f"{ob['etat']} : {ob['bas']} - {ob['haut']}"
+        )
 
     if not resultats_ob:
-        resultats_ob.append("Aucun Order Block détecté.")
+        resultats_ob.append(
+            "Aucun OB récent et non invalidé détecté."
+        )
 
     return resultats_ob
 def detecter_choch(bougies):
