@@ -303,13 +303,8 @@ def detecter_idm(bougies):
         )
 
     return "Aucun IDM potentiel détecté."
+
         
-
-            resultats_ob.append(
-                f"🔴 OB BAISSIER {etat} : {bas} - {haut}"
-            )
-
-    if not resultats_ob:
 def detecter_order_blocks(bougies):
 
     if len(bougies) < 5:
