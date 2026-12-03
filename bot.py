@@ -561,12 +561,12 @@ def analyser_smc(bougies):
         ):
             creux.append(bougie["low"])
         if len(sommets) >= 2 and len(creux) >= 2:
-        resultats.append(
+           resultats.append(
             f"🔎 Deux derniers sommets : {sommets[-2]} → {sommets[-1]}"
         )
-        resultats.append(
+           resultats.append(
             f"🔎 Deux derniers creux : {creux[-2]} → {creux[-1]}"
-                      )
+    )
     # Détection Premium / Discount
     zone_marche = "INDETERMINEE"
 
