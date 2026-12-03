@@ -672,7 +672,13 @@ def analyser_smc(bougies):
 
     bos_haussier = False
     bos_baissier = False
-
+    
+    resultats.append(
+        f"🔎 Derniers sommets : {sommets[-4:]}"
+    )
+    resultats.append(
+        f"🔎 Derniers creux : {creux[-4:]}"
+                )
     # Détermination de la tendance
     tendance = None
 
