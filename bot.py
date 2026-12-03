@@ -103,7 +103,7 @@ async def testforex(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     lignes = [
         "📊 TEST FOREX — EUR/USD",
-        "100 bougies récupérées en M15.",
+        f"{len(bougies)} bougies clôturées récupérées en M15.",
         "Voici les 15 dernières :",
         ""
     ]
