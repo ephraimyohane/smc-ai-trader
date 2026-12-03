@@ -147,12 +147,17 @@ async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     resultat = analyser_smc(bougies)
 
-    await update.message.reply_text(
+        rapport = (
         "📊 ANALYSE SMC — EUR/USD\n"
         "⏱ Timeframe : M15\n"
-        "📈 Bougies analysées : 100\n\n"
+        f"📈 Bougies analysées : {len(bougies)}\n\n"
         + resultat
     )
+
+    for i in range(0, len(rapport), 4000):
+        await update.message.reply_text(
+            rapport[i:i + 4000]
+        )
 async def actifs(update: Update, context: ContextTypes.DEFAULT_TYPE):
     liste = "\n".join(
         f"{i}. {marche}"
