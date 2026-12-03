@@ -147,7 +147,7 @@ async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     resultat = analyser_smc(bougies)
 
-        rapport = (
+    rapport = (
         "📊 ANALYSE SMC — EUR/USD\n"
         "⏱ Timeframe : M15\n"
         f"📈 Bougies analysées : {len(bougies)}\n\n"
