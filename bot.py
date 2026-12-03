@@ -34,29 +34,56 @@ def recuperer_bougies_forex(symbole="EUR/USD"):
         "timezone": "UTC"
     }
 
-    reponse = requests.get(
-        url,
-        params=parametres,
-        timeout=20
-    )
+    try:
+        reponse = requests.get(
+            url,
+            params=parametres,
+            timeout=20
+        )
+        reponse.raise_for_status()
+        donnees = reponse.json()
 
-    donnees = reponse.json()
+    except requests.RequestException as erreur:
+        return None, f"Erreur de connexion : {erreur}"
+
+    except ValueError:
+        return None, "Réponse API invalide."
 
     if "values" not in donnees:
         return None, donnees.get("message", "Erreur API")
 
+    maintenant = datetime.now(ZoneInfo("UTC"))
     bougies = []
 
     for ligne in reversed(donnees["values"]):
+
+        debut_utc = datetime.strptime(
+            ligne["datetime"],
+            "%Y-%m-%d %H:%M:%S"
+        ).replace(tzinfo=ZoneInfo("UTC"))
+
+        fin_utc = debut_utc + timedelta(minutes=15)
+
+        # Ignorer les bougies non clôturées
+        if fin_utc > maintenant:
+            continue
+
+        heure_locale = debut_utc.astimezone(
+            ZoneInfo("Africa/Kinshasa")
+        )
+
         bougies.append({
-            "datetime": ligne["datetime"],
+            "datetime": heure_locale.strftime("%Y-%m-%d %H:%M"),
             "open": float(ligne["open"]),
             "high": float(ligne["high"]),
             "low": float(ligne["low"]),
             "close": float(ligne["close"])
         })
 
-    return bougies, None 
+    if not bougies:
+        return None, "Aucune bougie clôturée disponible."
+
+    return bougies, None
 async def testforex(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
         "⏳ Récupération des bougies EUR/USD en M15..."
