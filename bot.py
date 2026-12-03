@@ -98,12 +98,31 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
 async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
-        "📊 DEMANDE D'ANALYSE REÇUE\n\n"
-        "Marchés suivis : EURUSD, FLIPX1 et FX V20.\n"
-        "Timeframe : M15.\n\n"
-        "⚙️ Le moteur d'analyse SMC est en construction.\n"
-        "La connexion aux données de marché n'est pas encore active.\n\n"
-        "Aucun signal BUY ou SELL ne sera inventé."
+        "⏳ Analyse SMC en cours...\n"
+        "Récupération des 100 bougies EUR/USD en M15."
+    )
+
+    bougies, erreur = recuperer_bougies_forex("EUR/USD")
+
+    if erreur:
+        await update.message.reply_text(
+            f"❌ Impossible de récupérer les données : {erreur}"
+        )
+        return
+
+    if not bougies or len(bougies) < 20:
+        await update.message.reply_text(
+            "❌ Données insuffisantes pour une analyse fiable."
+        )
+        return
+
+    resultat = analyser_smc(bougies)
+
+    await update.message.reply_text(
+        "📊 ANALYSE SMC — EUR/USD\n"
+        "⏱ Timeframe : M15\n"
+        "📈 Bougies analysées : 100\n\n"
+        + resultat
     )
 async def actifs(update: Update, context: ContextTypes.DEFAULT_TYPE):
     liste = "\n".join(
