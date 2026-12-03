@@ -483,7 +483,7 @@ def decider_smc(
     fvg,
     bos_haussier=False,
     bos_baissier=False
-):
+    ):
     zone_marche = (zone_marche or "").upper()
     tendance = (tendance or "").upper()
     choch = (choch or "").upper()
@@ -491,76 +491,138 @@ def decider_smc(
     ob = (ob or "").upper()
     fvg = (fvg or "").upper()
 
-    # Détermination de la stratégie
-    strategie = None
+    # Détermination de la direction
     direction = None
+    strategie = "INDETERMINEE"
 
-    if choch == "HAUSSIER" and tendance == "BAISSIERE":
-        strategie = "REVERSAL"
-        direction = "BUY"
-
-    elif choch == "BAISSIER" and tendance == "HAUSSIERE":
-        strategie = "REVERSAL"
-        direction = "SELL"
-
-    elif bos_haussier and tendance == "HAUSSIERE":
-        strategie = "CONTINUATION"
-        direction = "BUY"
-
-    elif bos_baissier and tendance == "BAISSIERE":
-        strategie = "CONTINUATION"
-        direction = "SELL"
-
-    if direction is None:
+    if bos_haussier and bos_baissier:
         return {
             "signal": "NO TRADE",
-            "strategie": "INDETERMINEE",
+            "strategie": "CONTRADICTION",
             "score": 0,
-            "niveau": "AUCUNE CONFIGURATION"
+            "niveau": "BOS HAUSSIER ET BAISSIER SIMULTANES"
         }
+
+    elif bos_haussier:
+        direction = "BUY"
+
+    elif bos_baissier:
+        direction = "SELL"
+
+    # Sans BOS, on évalue quand même le contexte
+    elif choch == "HAUSSIER":
+        direction = "BUY"
+
+    elif choch == "BAISSIER":
+        direction = "SELL"
+
+    elif tendance == "HAUSSIERE":
+        direction = "BUY"
+
+    elif tendance == "BAISSIERE":
+        direction = "SELL"
 
     # Calcul du score
-    score = 25  # Structure BOS ou CHoCH
+    score = 0
+    raisons = []
 
-    score += 15  # Tendance
+    direction_smc = (
+        "HAUSSIER" if direction == "BUY" else "BAISSIER"
+    )
 
-    if balayage == direction.replace("BUY", "HAUSSIER").replace("SELL", "BAISSIER"):
-        score += 20
-
-    if ob == direction.replace("BUY", "HAUSSIER").replace("SELL", "BAISSIER"):
-        score += 15
-
-    if fvg == direction.replace("BUY", "HAUSSIER").replace("SELL", "BAISSIER"):
-        score += 10
-
-    if (
-        direction == "BUY" and zone_marche == "DISCOUNT"
-    ) or (
-        direction == "SELL" and zone_marche == "PREMIUM"
-    ):
-        score += 15
-
-    # Classification
-    if score >= 80:
-        niveau = "HAUTE QUALITE"
-
-    elif score >= 65:
-        niveau = "A SURVEILLER"
+    if direction is None:
+        raisons.append("Direction du marché indéterminée.")
 
     else:
-        return {
-            "signal": "NO TRADE",
-            "strategie": strategie,
-            "score": score,
-            "niveau": "CONFIRMATIONS INSUFFISANTES"
-        }
+        # BOS : 25 points
+        if (
+            direction == "BUY" and bos_haussier
+        ) or (
+            direction == "SELL" and bos_baissier
+        ):
+            score += 25
+        else:
+            raisons.append("BOS non confirmé : condition obligatoire.")
+
+        # Tendance : 15 points
+        if tendance == direction_smc:
+            score += 15
+        else:
+            raisons.append("Tendance non alignée.")
+
+        # CHoCH : 10 points
+        if choch == direction_smc:
+            score += 10
+
+        # Balayage de liquidité : 20 points
+        if balayage == direction_smc:
+            score += 20
+        else:
+            raisons.append("Balayage de liquidité non confirmé.")
+
+        # Order Block : 15 points
+        if ob == direction_smc:
+            score += 15
+        else:
+            raisons.append("Order Block aligné non détecté.")
+
+        # FVG : 10 points
+        if fvg == direction_smc:
+            score += 10
+        else:
+            raisons.append("FVG aligné non détecté.")
+
+        # Premium / Discount : 5 points
+        if (
+            direction == "BUY" and zone_marche == "DISCOUNT"
+        ) or (
+            direction == "SELL" and zone_marche == "PREMIUM"
+        ):
+            score += 5
+        else:
+            raisons.append("Zone Premium/Discount non favorable.")
+
+    # Détermination de la stratégie
+    if direction is not None:
+        if (
+            direction == "BUY" and tendance == "BAISSIERE"
+        ) or (
+            direction == "SELL" and tendance == "HAUSSIERE"
+        ):
+            strategie = "REVERSAL"
+        else:
+            strategie = "CONTINUATION"
+
+    # Classification finale
+    bos_confirme = (
+        (direction == "BUY" and bos_haussier)
+        or (direction == "SELL" and bos_baissier)
+    )
+
+    if not bos_confirme:
+        signal = "NO TRADE"
+        niveau = "BOS ABSENT — ATTENTE"
+        raisons.append("Aucune entrée sans BOS confirmé.")
+
+    elif score >= 70:
+        signal = direction
+        niveau = "CONFIGURATION FAVORABLE"
+
+    elif score >= 60:
+        signal = direction
+        niveau = "FAIBLE CONFLUENCE — PRUDENCE"
+
+    else:
+        signal = "NO TRADE"
+        niveau = "CONFIRMATIONS INSUFFISANTES"
 
     return {
-        "signal": direction,
+        "signal": signal,
         "strategie": strategie,
         "score": score,
-        "niveau": niveau
-    }
+        "niveau": niveau,
+        "raisons": raisons
+        }
     
 def analyser_smc(bougies):
     """
@@ -805,7 +867,9 @@ def analyser_smc(bougies):
     resultats.append(f"Signal : {signal_final['signal']}")
     resultats.append(f"Stratégie : {signal_final['strategie']}")
     resultats.append(f"Score : {signal_final['score']}/100")
-    resultats.append(f"Niveau : {signal_final['niveau']}")
+    resultats.append(f"Niveau : {signal_final['niveau']}") 
+    for raison in signal_final["raisons"]:
+    resultats.append(f"⚠️ {raison}") 
     # Préparation du contexte
     resultats.append("🧠 CONTEXTE DE MARCHÉ")
     resultats.append(f"Zone actuelle : {zone_marche}")
