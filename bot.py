@@ -625,6 +625,54 @@ def decider_smc(
         "raisons": raisons
         }
     
+def detecter_wick(bougies):
+    if len(bougies) < 2:
+        return None, "Données insuffisantes pour détecter les Wicks."
+
+    derniere = bougies[-1]
+
+    ouverture = derniere["open"]
+    fermeture = derniere["close"]
+    maximum = derniere["high"]
+    minimum = derniere["low"]
+
+    corps = abs(fermeture - ouverture)
+    meche_haute = maximum - max(ouverture, fermeture)
+    meche_basse = min(ouverture, fermeture) - minimum
+    amplitude = maximum - minimum
+
+    if amplitude <= 0:
+        return None, "Bougie sans amplitude exploitable."
+
+    # Éviter les divisions par zéro
+    reference_corps = max(corps, amplitude * 0.05)
+
+    # Rejet haussier : longue mèche inférieure
+    wick_haussier = (
+        meche_basse >= 2 * reference_corps
+        and meche_basse >= amplitude * 0.50
+        and fermeture > minimum + amplitude * 0.60
+    )
+
+    # Rejet baissier : longue mèche supérieure
+    wick_baissier = (
+        meche_haute >= 2 * reference_corps
+        and meche_haute >= amplitude * 0.50
+        and fermeture < minimum + amplitude * 0.40
+    )
+
+    if wick_haussier and not wick_baissier:
+        return "HAUSSIER", (
+            "🟢 WICK HAUSSIER : rejet détecté sous les prix."
+        )
+
+    elif wick_baissier and not wick_haussier:
+        return "BAISSIER", (
+            "🔴 WICK BAISSIER : rejet détecté au-dessus des prix."
+        )
+
+    return None, "Aucune mèche de rejet significatif détecté."
+            
 def analyser_smc(bougies):
     """
     Analyse une liste de bougies OHLC.
@@ -634,7 +682,11 @@ def analyser_smc(bougies):
     if len(bougies) < 7:
         return "Il faut au moins 7 bougies pour commencer l'analyse."
 
-    resultats = [] 
+    resultats = []  
+  # Détection des mèches de rejet
+    wick_direction, resultat_wick = detecter_wick(bougies)
+
+    resultats.append(resultat_wick)
   # Détection des Order Blocks
     resultats_ob = detecter_order_blocks(bougies)
     resultats.extend(resultats_ob)
