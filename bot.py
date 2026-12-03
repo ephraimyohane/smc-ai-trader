@@ -671,7 +671,7 @@ def detecter_wick(bougies):
             "🔴 WICK BAISSIER : rejet détecté au-dessus des prix."
         )
 
-    return None, "Aucune mèche de rejet significatif détecté."
+    return None, "Aucune mèche de rejet significative détectée."
             
 def analyser_smc(bougies):
     """
@@ -782,35 +782,6 @@ def analyser_smc(bougies):
         resultats.append(f"Dernier swing low : {creux[-1]}")
 
     
-    # 2. Détection des BOS
-    derniere = bougies[-1]
-    precedente = bougies[-2]
-
-    bos_haussier = False
-    bos_baissier = False
-
-    if sommets and derniere["close"] > sommets[-1]:
-        bos_haussier = True
-        resultats.append(
-            f"🟢 BOS HAUSSIER : clôture au-dessus de {sommets[-1]}"
-        )
-
-    elif creux and derniere["close"] < creux[-1]:
-        bos_baissier = True
-        resultats.append(
-            f"🔴 BOS BAISSIER : clôture sous {creux[-1]}"
-        )
-
-    else:
-        resultats.append("Aucun BOS détecté sur la dernière bougie.")
-
-    resultats.append(
-        f"🔎 Derniers sommets : {sommets[-4:]}"
-    )
-    resultats.append(
-        f"🔎 Derniers creux : {creux[-4:]}"
-    )
-    
     # Détermination de la tendance
     tendance = None
 
@@ -821,34 +792,51 @@ def analyser_smc(bougies):
         elif sommets[-1] < sommets[-2] and creux[-1] < creux[-2]:
             tendance = "BAISSIERE"
 
-    # BOS haussier
-    if tendance == "HAUSSIERE" and sommets:
+  
+    # 2. Détection unifiée des BOS
+    derniere = bougies[-1]
+    precedente = bougies[-2]
+
+    bos_haussier = False
+    bos_baissier = False
+
+    niveau_bos = None
+
+    # Cassure haussière confirmée par clôture
+    if sommets:
         dernier_sommet = sommets[-1]
 
         if (
-            derniere["close"] > dernier_sommet
-            and precedente["close"] <= dernier_sommet
+            precedente["close"] <= dernier_sommet
+            and derniere["close"] > dernier_sommet
         ):
             bos_haussier = True
+            niveau_bos = dernier_sommet
+
             resultats.append(
-                f"📈 BOS HAUSSIER potentiel au-dessus de {dernier_sommet}."
+                f"🟢 BOS HAUSSIER confirmé au-dessus de {dernier_sommet:.5f}"
             )
 
-    # BOS baissier
-    if tendance == "BAISSIERE" and creux:
+    # Cassure baissière confirmée par clôture
+    if creux:
         dernier_creux = creux[-1]
 
         if (
-            derniere["close"] < dernier_creux
-            and precedente["close"] >= dernier_creux
+            precedente["close"] >= dernier_creux
+            and derniere["close"] < dernier_creux
         ):
             bos_baissier = True
+            niveau_bos = dernier_creux
+
             resultats.append(
-                f"📉 BOS BAISSIER potentiel sous {dernier_creux}."
+                f"🔴 BOS BAISSIER confirmé sous {dernier_creux:.5f}"
             )
 
     if not bos_haussier and not bos_baissier:
-        resultats.append("Aucun BOS détecté sur la dernière bougie.")
+        resultats.append(
+            "Aucun BOS confirmé sur la dernière bougie."
+    )
+        
     # 3. Détection du FVG le plus récent
     fvg_detecte = False
     fvg_direction = None
