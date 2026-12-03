@@ -61,8 +61,8 @@ def recuperer_bougies_forex(symbole="EUR/USD", intervalle="15min"):
             "%Y-%m-%d %H:%M:%S"
         ).replace(tzinfo=ZoneInfo("UTC"))
 
-        duree = 60 if intervalle == "1h" else 15
-fin_utc = debut_utc + timedelta(minutes=duree)
+                duree = 60 if intervalle == "1h" else 15
+        fin_utc = debut_utc + timedelta(minutes=duree)
 
         # Ignorer les bougies non clôturées
         if fin_utc > maintenant:
