@@ -863,13 +863,16 @@ def analyser_smc(bougies):
         bos_baissier
     )
 
+    
     resultats.append("🎯 DÉCISION DU MOTEUR SMC")
     resultats.append(f"Signal : {signal_final['signal']}")
     resultats.append(f"Stratégie : {signal_final['strategie']}")
     resultats.append(f"Score : {signal_final['score']}/100")
-    resultats.append(f"Niveau : {signal_final['niveau']}") 
-       for raison in signal_final["raisons"]:
-    resultats.append(f"⚠️ {raison}") 
+    resultats.append(f"Niveau : {signal_final['niveau']}")
+
+    for raison in signal_final["raisons"]:
+        resultats.append(f"⚠️ {raison}")
+        
     # Préparation du contexte
     resultats.append("🧠 CONTEXTE DE MARCHÉ")
     resultats.append(f"Zone actuelle : {zone_marche}")
