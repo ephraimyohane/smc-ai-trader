@@ -485,7 +485,8 @@ def decider_smc(
     bos_baissier=False
     ):
     zone_marche = (zone_marche or "").upper()
-    tendance = (tendance or "").upper()
+    tendance = (tendance or "").upper() 
+    tendance = tendance.replace("BAISSIERE", "BAISSIER").replace("HAUSSIERE", "HAUSSIER")
     choch = (choch or "").upper()
     balayage = (balayage or "").upper()
     ob = (ob or "").upper()
