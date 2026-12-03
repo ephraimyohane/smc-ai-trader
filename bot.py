@@ -23,9 +23,12 @@ MARCHES = ["EURUSD", "FLIPX1", "FLIPX2", "FLIPX3", "FLIPX4", "FLIPX5", "FX V20"]
 API_KEY = os.getenv("TWELVE_DATA_API_KEY")
 
 
-def recuperer_bougies_forex(symbole="EUR/USD", intervalle="15min"):
+def recuperer_bougies_forex(symbole="EUR/USD", intervalle="15min"): 
+
+    url = "https://api.twelvedata.com/time_series"
 
     parametres = {
+        
         "symbol": symbole,
         "interval": intervalle,
         "outputsize": 100,
