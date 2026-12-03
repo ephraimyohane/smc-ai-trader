@@ -1,6 +1,7 @@
 
 import os
 import logging
+import requests
 
 from telegram import Update
 from telegram.ext import (
@@ -15,7 +16,45 @@ logging.basicConfig(level=logging.INFO)
 
 TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
 
-MARCHES = ["EURUSD", "FLIPX1", "FLIPX2", "FLIPX3", "FLIPX4", "FLIPX5", "FX V20"]
+MARCHES = ["EURUSD", "FLIPX1", "FLIPX2", "FLIPX3", "FLIPX4", "FLIPX5", "FX V20"] 
+
+API_KEY = os.getenv("TWELVE_DATA_API_KEY")
+
+
+def recuperer_bougies_forex(symbole="EUR/USD"):
+    url = "https://api.twelvedata.com/time_series"
+
+    parametres = {
+        "symbol": symbole,
+        "interval": "15min",
+        "outputsize": 100,
+        "apikey": API_KEY,
+        "timezone": "UTC"
+    }
+
+    reponse = requests.get(
+        url,
+        params=parametres,
+        timeout=20
+    )
+
+    donnees = reponse.json()
+
+    if "values" not in donnees:
+        return None, donnees.get("message", "Erreur API")
+
+    bougies = []
+
+    for ligne in reversed(donnees["values"]):
+        bougies.append({
+            "datetime": ligne["datetime"],
+            "open": float(ligne["open"]),
+            "high": float(ligne["high"]),
+            "low": float(ligne["low"]),
+            "close": float(ligne["close"])
+        })
+
+    return bougies, None
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
         "🔥 BIENVENUE SUR SMC AI TRADER !\n\n"
