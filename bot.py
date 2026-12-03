@@ -54,7 +54,39 @@ def recuperer_bougies_forex(symbole="EUR/USD"):
             "close": float(ligne["close"])
         })
 
-    return bougies, None
+    return bougies, None 
+async def testforex(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text(
+        "⏳ Récupération des bougies EUR/USD en M15..."
+    )
+
+    bougies, erreur = recuperer_bougies_forex("EUR/USD")
+
+    if erreur:
+        await update.message.reply_text(f"❌ Erreur Twelve Data : {erreur}")
+        return
+
+    if not bougies:
+        await update.message.reply_text("❌ Aucune bougie reçue.")
+        return
+
+    dernieres = bougies[-15:]
+
+    lignes = [
+        "📊 TEST FOREX — EUR/USD",
+        "100 bougies récupérées en M15.",
+        "Voici les 15 dernières :",
+        ""
+    ]
+
+    for bougie in dernieres:
+        lignes.append(
+            f"{bougie['datetime']}\n"
+            f"O: {bougie['open']:.5f} | H: {bougie['high']:.5f}\n"
+            f"L: {bougie['low']:.5f} | C: {bougie['close']:.5f}\n"
+        )
+
+    await update.message.reply_text("\n".join(lignes))
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
         "🔥 BIENVENUE SUR SMC AI TRADER !\n\n"
