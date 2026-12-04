@@ -129,7 +129,6 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     )
 
 def analyser_contexte_h1(bougies_h1):
-    await update.message.reply_text("✅ Analyse du contexte H1 terminée.")
 
     if len(bougies_h1) < 7:
         return {
