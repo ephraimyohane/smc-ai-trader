@@ -812,20 +812,16 @@ def analyser_smc(bougies):
         resultats.append(f"Dernier swing low : {creux[-1]}")
 
     
-    # Détermination de la tendance
-    tendance = None
+        # Détermination de la tendance
+    tendance = "NEUTRE"
 
     if len(sommets) >= 2 and len(creux) >= 2:
+
         if sommets[-1] > sommets[-2] and creux[-1] > creux[-2]:
             tendance = "HAUSSIERE"
 
         elif sommets[-1] < sommets[-2] and creux[-1] < creux[-2]:
             tendance = "BAISSIERE"
-         else:
-            tendance = "NEUTRE"
-
-         else:
-        tendance = "NEUTRE"
 
   
     # 2. Détection unifiée des BOS
