@@ -1011,7 +1011,22 @@ def analyser_smc(bougies, tendance_h1="NEUTRE"):
         fvg_direction,
         bos_haussier,
         bos_baissier
-    )
+    ) 
+        # Contrôle de cohérence H1 / M15
+    tendance_h1 = (tendance_h1 or "").upper()
+    tendance_h1 = tendance_h1.replace("BAISSIERE", "BAISSIER")
+    tendance_h1 = tendance_h1.replace("HAUSSIERE", "HAUSSIER")
+
+    if (
+        (signal_final["signal"] == "BUY" and tendance_h1 == "BAISSIER")
+        or
+        (signal_final["signal"] == "SELL" and tendance_h1 == "HAUSSIER")
+    ):
+        signal_final["signal"] = "NO TRADE"
+        signal_final["niveau"] = "CONFLIT H1 / M15"
+        signal_final["raisons"].append(
+            "Tendance H1 opposée au signal M15."
+        )
 
     
     resultats.append("🎯 DÉCISION DU MOTEUR SMC")
