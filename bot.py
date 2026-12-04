@@ -1044,16 +1044,25 @@ def analyser_smc(bougies, tendance_h1="NEUTRE"):
     resultats.append(f"Zone actuelle : {zone_marche}")
     resultats.append("⚠️ La zone Premium/Discount ne constitue pas un signal d'entrée.") 
     
-        # SCENARIO CONDITIONNEL
+            # SCENARIO CONDITIONNEL
     resultats.append("📌 SCÉNARIO CONDITIONNEL")
+
+    tendance_scenario = tendance
+
+    if tendance_scenario == "NEUTRE":
+        tendance_scenario = tendance_h1
+
+    tendance_scenario = (tendance_scenario or "").upper()
+    tendance_scenario = tendance_scenario.replace("BAISSIER", "BAISSIERE")
+    tendance_scenario = tendance_scenario.replace("HAUSSIER", "HAUSSIERE")
 
     if len(sommets) > 0 and len(creux) > 0:
 
         dernier_sommet = sommets[-1]
         dernier_creux = creux[-1]
 
-        if tendance == "BAISSIERE":
-            resultats.append("🔴 SCÉNARIO SELL")
+        if tendance_scenario == "BAISSIERE":
+            resultats.append("🔴 SCÉNARIO SELL — À SURVEILLER")
             resultats.append(
                 f"Condition : clôture M15 sous {dernier_creux:.5f}"
             )
@@ -1061,8 +1070,8 @@ def analyser_smc(bougies, tendance_h1="NEUTRE"):
                 f"SL indicatif : au-dessus de {dernier_sommet:.5f}"
             )
 
-        elif tendance == "HAUSSIERE":
-            resultats.append("🟢 SCÉNARIO BUY")
+        elif tendance_scenario == "HAUSSIERE":
+            resultats.append("🟢 SCÉNARIO BUY — À SURVEILLER")
             resultats.append(
                 f"Condition : clôture M15 au-dessus de {dernier_sommet:.5f}"
             )
@@ -1072,14 +1081,13 @@ def analyser_smc(bougies, tendance_h1="NEUTRE"):
 
         else:
             resultats.append(
-                "Direction indéterminée : attendre une structure claire."
+                "Direction H1 et M15 insuffisante pour un scénario."
             )
 
     else:
         resultats.append(
             "Swings insuffisants pour construire un scénario."
-            )
-
+    )
     return "\n".join(resultats)
     
 async def testsmc(update: Update, context: ContextTypes.DEFAULT_TYPE):
