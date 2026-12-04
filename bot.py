@@ -129,6 +129,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     )
 
 def analyser_contexte_h1(bougies_h1):
+    await update.message.reply_text("✅ Analyse du contexte H1 terminée.")
 
     if len(bougies_h1) < 7:
         return {
@@ -227,7 +228,8 @@ async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE):
     contexte_h1 = analyser_contexte_h1(bougies_h1)
     tendance_h1 = contexte_h1["tendance"]
 
-    resultat = analyser_smc(bougies_m15)
+    resultat = analyser_smc(bougies_m15) 
+    await update.message.reply_text("✅ Analyse SMC M15 terminée.")
 
     rapport = (
     "📊 ANALYSE SMC — EUR/USD\n"
