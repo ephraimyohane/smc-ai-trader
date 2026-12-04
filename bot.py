@@ -1085,7 +1085,7 @@ def analyser_smc(bougies, tendance_h1="NEUTRE"):
             resultats.append(
                 f"SL indicatif : au-dessus de {dernier_sommet:.5f}"
             )
-                        for i, niveau in enumerate(tp_sell, start=1):
+           for i, niveau in enumerate(tp_sell, start=1):
                 resultats.append(
                     f"🎯 TP{i} : {niveau:.5f}"
                 )
