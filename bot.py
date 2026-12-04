@@ -821,6 +821,11 @@ def analyser_smc(bougies):
 
         elif sommets[-1] < sommets[-2] and creux[-1] < creux[-2]:
             tendance = "BAISSIERE"
+    else:
+            tendance = "NEUTRE"
+
+    else:
+        tendance = "NEUTRE"
 
   
     # 2. Détection unifiée des BOS
