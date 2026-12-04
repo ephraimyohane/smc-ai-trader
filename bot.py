@@ -1042,7 +1042,43 @@ def analyser_smc(bougies, tendance_h1="NEUTRE"):
     resultats.append(f"📊 Tendance H1 : {tendance_h1}")
     resultats.append("🧠 CONTEXTE DE MARCHÉ")
     resultats.append(f"Zone actuelle : {zone_marche}")
-    resultats.append("⚠️ La zone Premium/Discount ne constitue pas un signal d'entrée.")
+    resultats.append("⚠️ La zone Premium/Discount ne constitue pas un signal d'entrée.") 
+    
+        # SCENARIO CONDITIONNEL
+    resultats.append("📌 SCÉNARIO CONDITIONNEL")
+
+    if len(sommets) > 0 and len(creux) > 0:
+
+        dernier_sommet = sommets[-1]
+        dernier_creux = creux[-1]
+
+        if tendance == "BAISSIERE":
+            resultats.append("🔴 SCÉNARIO SELL")
+            resultats.append(
+                f"Condition : clôture M15 sous {dernier_creux:.5f}"
+            )
+            resultats.append(
+                f"SL indicatif : au-dessus de {dernier_sommet:.5f}"
+            )
+
+        elif tendance == "HAUSSIERE":
+            resultats.append("🟢 SCÉNARIO BUY")
+            resultats.append(
+                f"Condition : clôture M15 au-dessus de {dernier_sommet:.5f}"
+            )
+            resultats.append(
+                f"SL indicatif : sous {dernier_creux:.5f}"
+            )
+
+        else:
+            resultats.append(
+                "Direction indéterminée : attendre une structure claire."
+            )
+
+    else:
+        resultats.append(
+            "Swings insuffisants pour construire un scénario."
+            )
 
     return "\n".join(resultats)
     
