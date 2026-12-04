@@ -231,7 +231,8 @@ async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE):
         f"📈 Bougies M15 : {len(bougies_m15)}\n"
         f"📊 Bougies H1 récupérées : {len(bougies_h1)}\n\n"
         + resultat
-    )
+    ) 
+    f"🕐 Contexte H1 : {tendance_h1}\n"
 
     for i in range(0, len(rapport), 4000):
         await update.message.reply_text(
