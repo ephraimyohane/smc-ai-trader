@@ -181,17 +181,21 @@ async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "Récupération des données H1 et M15."
     )
 
-    # Récupération M15
+        # Récupération M15
     bougies_m15, erreur_m15 = recuperer_bougies_forex(
         "EUR/USD",
         intervalle="15min"
     )
+
+    await update.message.reply_text("✅ Récupération M15 terminée.")
 
     # Récupération H1
     bougies_h1, erreur_h1 = recuperer_bougies_forex(
         "EUR/USD",
         intervalle="1h"
     )
+
+    await update.message.reply_text("✅ Récupération H1 terminée.")
 
     # Vérification des erreurs
     if erreur_m15:
