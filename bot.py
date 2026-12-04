@@ -219,25 +219,20 @@ async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE):
         )
         return
 
-        # Analyse actuelle sur M15
+    # Analyse H1 et M15
     contexte_h1 = analyser_contexte_h1(bougies_h1)
-
     tendance_h1 = contexte_h1["tendance"]
 
     resultat = analyser_smc(bougies_m15)
+
     rapport = (
         "📊 ANALYSE SMC — EUR/USD\n"
+        f"🕐 Contexte H1 : {tendance_h1}\n"
         "⏱ Timeframe : M15\n"
         f"📈 Bougies M15 : {len(bougies_m15)}\n"
         f"📊 Bougies H1 récupérées : {len(bougies_h1)}\n\n"
         + resultat
-    ) 
-    f"🕐 Contexte H1 : {tendance_h1}\n"
-
-    for i in range(0, len(rapport), 4000):
-        await update.message.reply_text(
-            rapport[i:i + 4000]
-        )
+    )
         
 async def actifs(update: Update, context: ContextTypes.DEFAULT_TYPE):
     liste = "\n".join(
