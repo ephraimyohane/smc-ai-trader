@@ -626,7 +626,7 @@ elif direction == "SELL":
         else:
             strategie = "CONTINUATION"
 
-        # Classification finale
+            # Classification finale
     bos_confirme = (
         (direction == "BUY" and bos_haussier)
         or (direction == "SELL" and bos_baissier)
@@ -644,7 +644,7 @@ elif direction == "SELL":
         signal = direction
         niveau = "FAIBLE CONFLUENCE — PRUDENCE"
 
-         else:
+    else:
         signal = "NO TRADE"
         niveau = "CONFIRMATIONS INSUFFISANTES"
 
