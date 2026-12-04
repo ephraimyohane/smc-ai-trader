@@ -613,12 +613,12 @@ def decider_smc(
         else:
             raisons.append("Zone Premium/Discount non favorable.")
 
-    # Détermination de la stratégie
+        # Détermination de la stratégie
     if direction is not None:
         if (
-            direction == "BUY" and tendance == "BAISSIERE"
+            direction == "BUY" and tendance == "BAISSIER"
         ) or (
-            direction == "SELL" and tendance == "HAUSSIERE"
+            direction == "SELL" and tendance == "HAUSSIER"
         ):
             strategie = "REVERSAL"
         else:
