@@ -503,7 +503,7 @@ def detecter_choch(bougies):
         return "🟢 CHoCH HAUSSIER potentiel : cassure récente du dernier sommet."
 
     return f"Aucun CHoCH détecté. Tendance : {tendance}."
-
+            
 def decider_smc(
     zone_marche,
     tendance,
@@ -513,9 +513,9 @@ def decider_smc(
     fvg,
     bos_haussier=False,
     bos_baissier=False
-    ):
+):
     zone_marche = (zone_marche or "").upper()
-    tendance = (tendance or "").upper() 
+    tendance = (tendance or "").upper()
     tendance = tendance.replace("BAISSIERE", "BAISSIER").replace("HAUSSIERE", "HAUSSIER")
     choch = (choch or "").upper()
     balayage = (balayage or "").upper()
@@ -531,7 +531,8 @@ def decider_smc(
             "signal": "NO TRADE",
             "strategie": "CONTRADICTION",
             "score": 0,
-            "niveau": "BOS HAUSSIER ET BAISSIER SIMULTANES"
+            "niveau": "BOS HAUSSIER ET BAISSIER SIMULTANES",
+            "raisons": ["BOS contradictoires."]
         }
 
     elif bos_haussier:
@@ -540,7 +541,6 @@ def decider_smc(
     elif bos_baissier:
         direction = "SELL"
 
-    # Sans BOS, on évalue quand même le contexte
     elif choch == "HAUSSIER":
         direction = "BUY"
 
@@ -559,19 +559,19 @@ def decider_smc(
 
     direction_smc = None
 
-if direction == "BUY":
-    direction_smc = "HAUSSIER"
-elif direction == "SELL":
-    direction_smc = "BAISSIER" 
+    if direction == "BUY":
+        direction_smc = "HAUSSIER"
+    elif direction == "SELL":
+        direction_smc = "BAISSIER"
+
     if direction is None:
         raisons.append("Direction du marché indéterminée.")
 
     else:
         # BOS : 25 points
         if (
-            direction == "BUY" and bos_haussier
-        ) or (
-            direction == "SELL" and bos_baissier
+            (direction == "BUY" and bos_haussier)
+            or (direction == "SELL" and bos_baissier)
         ):
             score += 25
         else:
@@ -607,26 +607,24 @@ elif direction == "SELL":
 
         # Premium / Discount : 5 points
         if (
-            direction == "BUY" and zone_marche == "DISCOUNT"
-        ) or (
-            direction == "SELL" and zone_marche == "PREMIUM"
+            (direction == "BUY" and zone_marche == "DISCOUNT")
+            or (direction == "SELL" and zone_marche == "PREMIUM")
         ):
             score += 5
         else:
             raisons.append("Zone Premium/Discount non favorable.")
 
-        # Détermination de la stratégie
+    # Détermination de la stratégie
     if direction is not None:
         if (
-            direction == "BUY" and tendance == "BAISSIER"
-        ) or (
-            direction == "SELL" and tendance == "HAUSSIER"
+            (direction == "BUY" and tendance == "BAISSIER")
+            or (direction == "SELL" and tendance == "HAUSSIER")
         ):
             strategie = "REVERSAL"
         else:
             strategie = "CONTINUATION"
 
-            # Classification finale
+    # Classification finale
     bos_confirme = (
         (direction == "BUY" and bos_haussier)
         or (direction == "SELL" and bos_baissier)
@@ -644,7 +642,7 @@ elif direction == "SELL":
         signal = direction
         niveau = "FAIBLE CONFLUENCE — PRUDENCE"
 
-        else:
+    else:
         signal = "NO TRADE"
         niveau = "CONFIRMATIONS INSUFFISANTES"
 
@@ -654,7 +652,8 @@ elif direction == "SELL":
         "score": score,
         "niveau": niveau,
         "raisons": raisons
-    }
+            }
+    
 
 def detecter_wick(bougies):
     if len(bougies) < 2:
