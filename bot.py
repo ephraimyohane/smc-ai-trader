@@ -821,10 +821,10 @@ def analyser_smc(bougies):
 
         elif sommets[-1] < sommets[-2] and creux[-1] < creux[-2]:
             tendance = "BAISSIERE"
-    else:
+  else:
             tendance = "NEUTRE"
 
-    else:
+  else:
         tendance = "NEUTRE"
 
   
