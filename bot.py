@@ -547,10 +547,10 @@ def decider_smc(
     elif choch == "BAISSIER":
         direction = "SELL"
 
-    elif tendance == "HAUSSIERE":
+    elif tendance == "HAUSSIER":
         direction = "BUY"
 
-    elif tendance == "BAISSIERE":
+    elif tendance == "BAISSIER":
         direction = "SELL"
 
     # Calcul du score
