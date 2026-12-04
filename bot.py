@@ -649,14 +649,15 @@ elif direction == "SELL":
         signal = "NO TRADE"
         niveau = "CONFIRMATIONS INSUFFISANTES"
 
-       return {
+    return {
         "signal": signal,
         "strategie": strategie,
         "score": score,
         "niveau": niveau,
         "raisons": raisons
-        }
-    
+    }
+
+
 def detecter_wick(bougies):
     if len(bougies) < 2:
         return None, "Données insuffisantes pour détecter les Wicks."
