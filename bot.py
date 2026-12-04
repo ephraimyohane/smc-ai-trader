@@ -648,7 +648,7 @@ elif direction == "SELL":
         signal = "NO TRADE"
         niveau = "CONFIRMATIONS INSUFFISANTES"
 
-    return {
+      return {
         "signal": signal,
         "strategie": strategie,
         "score": score,
