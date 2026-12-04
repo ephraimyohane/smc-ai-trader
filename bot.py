@@ -231,7 +231,7 @@ async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "✅ Analyse du contexte H1 terminée."
     )
 
-    resultat = analyser_smc(bougies_m15)
+    resultat = analyser_smc(bougies_m15, tendance_h1)
 
     await update.message.reply_text(
         "✅ Analyse SMC M15 terminée."
@@ -764,7 +764,7 @@ def detecter_wick(bougies):
 
     return None, "Aucune mèche de rejet significative détectée."
             
-def analyser_smc(bougies):
+def analyser_smc(bougies, tendance_h1="NEUTRE"):
     """
     Analyse une liste de bougies OHLC.
     Chaque bougie contient : open, high, low, close.
@@ -1024,6 +1024,7 @@ def analyser_smc(bougies):
         resultats.append(f"⚠️ {raison}")
         
     # Préparation du contexte
+    resultats.append(f"📊 Tendance H1 : {tendance_h1}")
     resultats.append("🧠 CONTEXTE DE MARCHÉ")
     resultats.append(f"Zone actuelle : {zone_marche}")
     resultats.append("⚠️ La zone Premium/Discount ne constitue pas un signal d'entrée.")
