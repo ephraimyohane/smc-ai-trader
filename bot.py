@@ -175,7 +175,10 @@ def analyser_contexte_h1(bougies_h1):
     }
     
 
-async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE):
+async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE): 
+    await update.message.reply_text(
+    "✅ Analyse du contexte H1 terminée."
+    )
     await update.message.reply_text(
         "⏳ Analyse SMC en cours...\n"
         "Récupération des données H1 et M15."
