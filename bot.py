@@ -128,6 +128,53 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "Tape /aide pour découvrir mes fonctions."
     )
 
+def analyser_contexte_h1(bougies_h1):
+
+    if len(bougies_h1) < 7:
+        return {
+            "tendance": "NEUTRE",
+            "sommets": [],
+            "creux": []
+        }
+
+    sommets = []
+    creux = []
+
+    # Identification des swings H1
+    for i in range(2, len(bougies_h1) - 2):
+
+        bougie = bougies_h1[i]
+
+        if all(
+            bougie["high"] > bougies_h1[j]["high"]
+            for j in range(i - 2, i + 3) if j != i
+        ):
+            sommets.append(bougie["high"])
+
+        if all(
+            bougie["low"] < bougies_h1[j]["low"]
+            for j in range(i - 2, i + 3) if j != i
+        ):
+            creux.append(bougie["low"])
+
+    # Détermination de la tendance H1
+    tendance = "NEUTRE"
+
+    if len(sommets) >= 2 and len(creux) >= 2:
+
+        if sommets[-1] > sommets[-2] and creux[-1] > creux[-2]:
+            tendance = "HAUSSIERE"
+
+        elif sommets[-1] < sommets[-2] and creux[-1] < creux[-2]:
+            tendance = "BAISSIERE"
+
+    return {
+        "tendance": tendance,
+        "sommets": sommets,
+        "creux": creux
+    }
+    
+
 async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
         "⏳ Analyse SMC en cours...\n"
