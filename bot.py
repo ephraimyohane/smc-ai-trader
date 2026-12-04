@@ -832,6 +832,22 @@ def analyser_smc(bougies, tendance_h1="NEUTRE"):
            resultats.append(
             f"🔎 Deux derniers creux : {creux[-2]} → {creux[-1]}"
            ) 
+        # Préparation des niveaux de liquidité
+    niveaux_tp_sell = sorted(
+        set(niveau for niveau in creux
+            if niveau < bougies[-1]["close"]
+            and niveau != creux[-1]),
+        reverse=True
+    )
+
+    niveaux_tp_buy = sorted(
+        set(niveau for niveau in sommets
+            if niveau > bougies[-1]["close"]
+            and niveau != sommets[-1])
+    )
+        # Sélection des objectifs TP
+    tp_sell = niveaux_tp_sell[:3]
+    tp_buy = niveaux_tp_buy[:3]
     # Détection Premium / Discount
     zone_marche = "INDETERMINEE"
 
@@ -1069,6 +1085,13 @@ def analyser_smc(bougies, tendance_h1="NEUTRE"):
             resultats.append(
                 f"SL indicatif : au-dessus de {dernier_sommet:.5f}"
             )
+                        for i, niveau in enumerate(tp_sell, start=1):
+                resultats.append(
+                    f"🎯 TP{i} : {niveau:.5f}"
+                )
+
+            if not tp_sell:
+                resultats.append("Aucun objectif TP structurel disponible.")
 
         elif tendance_scenario == "HAUSSIERE":
             resultats.append("🟢 SCÉNARIO BUY — À SURVEILLER")
@@ -1078,6 +1101,13 @@ def analyser_smc(bougies, tendance_h1="NEUTRE"):
             resultats.append(
                 f"SL indicatif : sous {dernier_creux:.5f}"
             )
+                        for i, niveau in enumerate(tp_buy, start=1):
+                resultats.append(
+                    f"🎯 TP{i} : {niveau:.5f}"
+                )
+
+            if not tp_buy:
+                resultats.append("Aucun objectif TP structurel disponible.")
 
         else:
             resultats.append(
