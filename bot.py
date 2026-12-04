@@ -626,7 +626,7 @@ elif direction == "SELL":
         else:
             strategie = "CONTINUATION"
 
-    # Classification finale
+        # Classification finale
     bos_confirme = (
         (direction == "BUY" and bos_haussier)
         or (direction == "SELL" and bos_baissier)
@@ -635,7 +635,6 @@ elif direction == "SELL":
     if not bos_confirme:
         signal = "NO TRADE"
         niveau = "BOS ABSENT — ATTENTE"
-        raisons.append("Aucune entrée sans BOS confirmé.")
 
     elif score >= 70:
         signal = direction
@@ -649,14 +648,13 @@ elif direction == "SELL":
         signal = "NO TRADE"
         niveau = "CONFIRMATIONS INSUFFISANTES"
 
- return {
+    return {
         "signal": signal,
         "strategie": strategie,
         "score": score,
         "niveau": niveau,
         "raisons": raisons
     }
-
 
 def detecter_wick(bougies):
     if len(bougies) < 2:
