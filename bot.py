@@ -557,10 +557,12 @@ def decider_smc(
     score = 0
     raisons = []
 
-    direction_smc = (
-        "HAUSSIER" if direction == "BUY" else "BAISSIER"
-    )
+    direction_smc = None
 
+if direction == "BUY":
+    direction_smc = "HAUSSIER"
+elif direction == "SELL":
+    direction_smc = "BAISSIER" 
     if direction is None:
         raisons.append("Direction du marché indéterminée.")
 
