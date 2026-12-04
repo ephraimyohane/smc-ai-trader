@@ -177,9 +177,6 @@ def analyser_contexte_h1(bougies_h1):
 
 async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE): 
     await update.message.reply_text(
-    "✅ Analyse du contexte H1 terminée."
-    )
-    await update.message.reply_text(
         "⏳ Analyse SMC en cours...\n"
         "Récupération des données H1 et M15."
     )
@@ -228,7 +225,10 @@ async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     # Analyse H1 et M15
     contexte_h1 = analyser_contexte_h1(bougies_h1)
-    tendance_h1 = contexte_h1["tendance"]
+    tendance_h1 = contexte_h1["tendance"] 
+    await update.message.reply_text(
+    "✅ Analyse du contexte H1 terminée."
+    )
 
     resultat = analyser_smc(bougies_m15) 
     await update.message.reply_text("✅ Analyse SMC M15 terminée.")
