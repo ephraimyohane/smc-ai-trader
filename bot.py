@@ -644,7 +644,7 @@ elif direction == "SELL":
         signal = direction
         niveau = "FAIBLE CONFLUENCE — PRUDENCE"
 
-        else:
+         else:
         signal = "NO TRADE"
         niveau = "CONFIRMATIONS INSUFFISANTES"
 
