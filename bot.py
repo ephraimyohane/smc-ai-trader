@@ -831,20 +831,47 @@ def analyser_smc(bougies, tendance_h1="NEUTRE"):
         )
            resultats.append(
             f"🔎 Deux derniers creux : {creux[-2]} → {creux[-1]}"
-           ) 
-        # Préparation des niveaux de liquidité
+           )
+            # Calcul de l'ATR sur 14 bougies
+    periodes_atr = 14
+    plages = []
+
+    for i in range(1, len(bougies)):
+        high = bougies[i]["high"]
+        low = bougies[i]["low"]
+        close_precedent = bougies[i - 1]["close"]
+
+        plage = max(
+            high - low,
+            abs(high - close_precedent),
+            abs(low - close_precedent)
+        )
+        plages.append(plage)
+
+    atr = sum(plages[-periodes_atr:]) / periodes_atr
+            # Préparation des niveaux de liquidité avec filtre ATR
+    distance_min = atr * 0.5
+
     niveaux_tp_sell = sorted(
-        set(niveau for niveau in creux
-            if niveau < bougies[-1]["close"]
-            and niveau != creux[-1]),
+        set(
+            niveau for niveau in creux
+            if niveau < bougies[-1]["close"] - distance_min
+            and niveau != creux[-1]
+        ),
         reverse=True
     )
 
     niveaux_tp_buy = sorted(
-        set(niveau for niveau in sommets
-            if niveau > bougies[-1]["close"]
-            and niveau != sommets[-1])
+        set(
+            niveau for niveau in sommets
+            if niveau > bougies[-1]["close"] + distance_min
+            and niveau != sommets[-1]
+        )
     )
+
+    # Sélection des objectifs TP
+    tp_sell = niveaux_tp_sell[:3]
+    tp_buy = niveaux_tp_buy[:3]
         # Sélection des objectifs TP
     tp_sell = niveaux_tp_sell[:3]
     tp_buy = niveaux_tp_buy[:3]
