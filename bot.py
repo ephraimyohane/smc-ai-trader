@@ -1074,8 +1074,6 @@ def analyser_smc(bougies, tendance_h1="NEUTRE"):
 
     if len(sommets) > 0 and len(creux) > 0:
 
-    if len(sommets) > 0 and len(creux) > 0:
-
         dernier_sommet = sommets[-1]
         dernier_creux = creux[-1]
 
