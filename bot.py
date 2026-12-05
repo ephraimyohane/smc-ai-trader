@@ -1006,7 +1006,7 @@ def analyser_smc(bougies, tendance_h1="NEUTRE"):
             f"🔴 BOS BAISSIER récent confirmé sous {niveau_bos:.5f}"
         )
 
-        else:
+  else:
         resultats.append(
             "Aucun BOS confirmé dans les 5 dernières bougies."
     )
