@@ -869,12 +869,22 @@ def analyser_smc(bougies, tendance_h1="NEUTRE"):
         )
     )
 
-    # Sélection des objectifs TP
-    tp_sell = niveaux_tp_sell[:3]
-    tp_buy = niveaux_tp_buy[:3]
-        # Sélection des objectifs TP
-    tp_sell = niveaux_tp_sell[:3]
-    tp_buy = niveaux_tp_buy[:3]
+        # Sélection des TP avec espacement minimal
+    distance_tp = atr * 0.5
+
+    tp_sell = []
+    for niveau in niveaux_tp_sell:
+        if not tp_sell or abs(niveau - tp_sell[-1]) >= distance_tp:
+            tp_sell.append(niveau)
+        if len(tp_sell) == 3:
+            break
+
+    tp_buy = []
+    for niveau in niveaux_tp_buy:
+        if not tp_buy or abs(niveau - tp_buy[-1]) >= distance_tp:
+            tp_buy.append(niveau)
+        if len(tp_buy) == 3:
+            break
     # Détection Premium / Discount
     zone_marche = "INDETERMINEE"
 
