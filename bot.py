@@ -1001,16 +1001,15 @@ def analyser_smc(bougies, tendance_h1="NEUTRE"):
             f"🟢 BOS HAUSSIER récent confirmé au-dessus de {niveau_bos:.5f}"
         )
 
-    elif direction_bos == "BAISSIER":
+      elif direction_bos == "BAISSIER":
         resultats.append(
             f"🔴 BOS BAISSIER récent confirmé sous {niveau_bos:.5f}"
         )
 
-  else:
-        resultats.append(
+      else:
+     resultats.append(
             "Aucun BOS confirmé dans les 5 dernières bougies."
-    )
-
+        )
         
     # 3. Détection du FVG le plus récent
     fvg_detecte = False
