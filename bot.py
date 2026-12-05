@@ -935,52 +935,82 @@ def analyser_smc(bougies, tendance_h1="NEUTRE"):
             tendance = "HAUSSIERE"
 
         elif sommets[-1] < sommets[-2] and creux[-1] < creux[-2]:
-            tendance = "BAISSIERE"
-
-  
-    # 2. Détection unifiée des BOS
-    derniere = bougies[-1]
-    precedente = bougies[-2]
-
+            tendance = "BAISSIERE" 
+            
+    # 2. Détection historique des BOS sur les 5 dernières bougies
     bos_haussier = False
     bos_baissier = False
-
     niveau_bos = None
+    direction_bos = None
 
-    # Cassure haussière confirmée par clôture
-    if sommets:
-        dernier_sommet = sommets[-1]
+    debut = max(1, len(bougies) - 5)
 
-        if (
-            precedente["close"] <= dernier_sommet
-            and derniere["close"] > dernier_sommet
-        ):
-            bos_haussier = True
-            niveau_bos = dernier_sommet
+    for i in range(debut, len(bougies)):
 
-            resultats.append(
-                f"🟢 BOS HAUSSIER confirmé au-dessus de {dernier_sommet:.5f}"
-            )
+        precedente = bougies[i - 1]
+        actuelle = bougies[i]
 
-    # Cassure baissière confirmée par clôture
-    if creux:
-        dernier_creux = creux[-1]
+        sommets_connus = []
+        creux_connus = []
 
-        if (
-            precedente["close"] >= dernier_creux
-            and derniere["close"] < dernier_creux
-        ):
-            bos_baissier = True
-            niveau_bos = dernier_creux
+        # Recherche des swings déjà confirmés avant la bougie i
+        for j in range(2, i - 2):
 
-            resultats.append(
-                f"🔴 BOS BAISSIER confirmé sous {dernier_creux:.5f}"
-            )
+            bougie = bougies[j]
 
-    if not bos_haussier and not bos_baissier:
+            if all(
+                bougie["high"] > bougies[k]["high"]
+                for k in range(j - 2, j + 3) if k != j
+            ):
+                sommets_connus.append(bougie["high"])
+
+            if all(
+                bougie["low"] < bougies[k]["low"]
+                for k in range(j - 2, j + 3) if k != j
+            ):
+                creux_connus.append(bougie["low"])
+
+        # BOS haussier
+        if sommets_connus:
+            dernier_sommet = sommets_connus[-1]
+
+            if (
+                precedente["close"] <= dernier_sommet
+                and actuelle["close"] > dernier_sommet
+            ):
+                bos_haussier = True
+                bos_baissier = False
+                direction_bos = "HAUSSIER"
+                niveau_bos = dernier_sommet
+
+        # BOS baissier
+        if creux_connus:
+            dernier_creux = creux_connus[-1]
+
+            if (
+                precedente["close"] >= dernier_creux
+                and actuelle["close"] < dernier_creux
+            ):
+                bos_baissier = True
+                bos_haussier = False
+                direction_bos = "BAISSIER"
+                niveau_bos = dernier_creux
+
+    if direction_bos == "HAUSSIER":
         resultats.append(
-            "Aucun BOS confirmé sur la dernière bougie."
+            f"🟢 BOS HAUSSIER récent confirmé au-dessus de {niveau_bos:.5f}"
+        )
+
+    elif direction_bos == "BAISSIER":
+        resultats.append(
+            f"🔴 BOS BAISSIER récent confirmé sous {niveau_bos:.5f}"
+        )
+
+        else:
+        resultats.append(
+            "Aucun BOS confirmé dans les 5 dernières bougies."
     )
+
         
     # 3. Détection du FVG le plus récent
     fvg_detecte = False
