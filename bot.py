@@ -76,7 +76,7 @@ def recuperer_bougies_forex(symbole="EUR/USD", intervalle="15min"):
         )
 
         bougies.append({
-            "datetime": heure_locale.strftime("%Y-%m-%d %H:%M"),
+            "datetime": heure_locale,
             "open": float(ligne["open"]),
             "high": float(ligne["high"]),
             "low": float(ligne["low"]),
@@ -126,8 +126,48 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "📊 Timeframe principal : M15\n"
         "📈 Marchés : EURUSD, FLIPX1, FX V20\n\n"
         "Tape /aide pour découvrir mes fonctions."
-    )
+    ) 
+def calculer_ranges_sessions(bougies):
 
+    sessions = {
+        "ASIE": (2, 9),
+        "LONDRES": (9, 14),
+        "NEW YORK": (14, 20)
+    }
+
+    ranges = {}
+
+    if not bougies:
+        return ranges
+
+    date_reference = bougies[-1]["datetime"].date()
+    heure_actuelle = bougies[-1]["datetime"].hour
+
+    bougies_jour = [
+        b for b in bougies
+        if b["datetime"].date() == date_reference
+    ]
+
+    for nom, (debut, fin) in sessions.items():
+
+        if heure_actuelle < fin:
+            ranges[nom] = None
+            continue
+
+        bougies_session = [
+            b for b in bougies_jour
+            if debut <= b["datetime"].hour < fin
+        ]
+
+        if bougies_session:
+            ranges[nom] = {
+                "high": max(b["high"] for b in bougies_session),
+                "low": min(b["low"] for b in bougies_session)
+            }
+        else:
+            ranges[nom] = None
+
+    return ranges
 def analyser_contexte_h1(bougies_h1):
 
     if len(bougies_h1) < 7:
@@ -774,6 +814,55 @@ def analyser_smc(bougies, tendance_h1="NEUTRE"):
         return "Il faut au moins 7 bougies pour commencer l'analyse."
 
     resultats = []  
+  # Analyse des ranges des sessions
+    ranges_sessions = calculer_ranges_sessions(bougies)
+
+    resultats.append("🌍 RANGES DES SESSIONS")
+
+    for nom, niveaux in ranges_sessions.items():
+        if niveaux:
+            resultats.append(
+                f"{nom} : Haut {niveaux['high']:.5f} | "
+                f"Bas {niveaux['low']:.5f}"
+            )
+        else:
+            resultats.append(f"{nom} : données insuffisantes")
+  # Détection des balayages des ranges
+    dernieres_bougies = bougies[-3:]
+
+    resultats.append("🔎 BALAYAGES DES SESSIONS")
+
+    for nom, niveaux in ranges_sessions.items():
+
+        if not niveaux:
+            continue
+
+        sweep_high = any(
+            b["high"] > niveaux["high"]
+            and b["close"] < niveaux["high"]
+            for b in dernieres_bougies
+        )
+
+        sweep_low = any(
+            b["low"] < niveaux["low"]
+            and b["close"] > niveaux["low"]
+            for b in dernieres_bougies
+        )
+
+        if sweep_high:
+            resultats.append(
+                f"⚠️ {nom} : liquidité haute balayée"
+            )
+
+        elif sweep_low:
+            resultats.append(
+                f"⚠️ {nom} : liquidité basse balayée"
+            )
+
+        else:
+            resultats.append(
+                f"{nom} : aucun balayage confirmé"
+            ) 
   # Détection des mèches de rejet
     wick_direction, resultat_wick = detecter_wick(bougies)
 
