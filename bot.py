@@ -1074,6 +1074,8 @@ def analyser_smc(bougies, tendance_h1="NEUTRE"):
 
     if len(sommets) > 0 and len(creux) > 0:
 
+    if len(sommets) > 0 and len(creux) > 0:
+
         dernier_sommet = sommets[-1]
         dernier_creux = creux[-1]
 
@@ -1085,7 +1087,8 @@ def analyser_smc(bougies, tendance_h1="NEUTRE"):
             resultats.append(
                 f"SL indicatif : au-dessus de {dernier_sommet:.5f}"
             )
-           for i, niveau in enumerate(tp_sell, start=1):
+
+            for i, niveau in enumerate(tp_sell, start=1):
                 resultats.append(
                     f"🎯 TP{i} : {niveau:.5f}"
                 )
@@ -1101,7 +1104,8 @@ def analyser_smc(bougies, tendance_h1="NEUTRE"):
             resultats.append(
                 f"SL indicatif : sous {dernier_creux:.5f}"
             )
-                        for i, niveau in enumerate(tp_buy, start=1):
+
+            for i, niveau in enumerate(tp_buy, start=1):
                 resultats.append(
                     f"🎯 TP{i} : {niveau:.5f}"
                 )
@@ -1113,6 +1117,7 @@ def analyser_smc(bougies, tendance_h1="NEUTRE"):
             resultats.append(
                 "Direction H1 et M15 insuffisante pour un scénario."
             )
+            
 
     else:
         resultats.append(
