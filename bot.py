@@ -1194,7 +1194,24 @@ def analyser_smc(bougies, tendance_h1="NEUTRE"):
 
     else:
         resultats.append("Aucun balayage de liquidité détecté.")
-        
+            # Fusion des balayages de liquidité
+    if len(directions_sweeps_sessions) > 1:
+        balayage_direction = None
+        resultats.append(
+            "⚠️ Balayages de sessions contradictoires : direction non retenue."
+        )
+
+    elif len(directions_sweeps_sessions) == 1:
+        direction_session = next(iter(directions_sweeps_sessions))
+
+        if balayage_direction is None:
+            balayage_direction = direction_session
+
+        elif balayage_direction != direction_session:
+            balayage_direction = None
+            resultats.append(
+                "⚠️ Balayage classique et balayage de session contradictoires."
+    )
          # Préparation des variables de décision
     signal_final = decider_smc(
         zone_marche,
