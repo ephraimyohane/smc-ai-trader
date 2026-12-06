@@ -846,12 +846,13 @@ def analyser_smc(bougies, tendance_h1="NEUTRE"):
             )
         else:
             resultats.append(f"{nom} : données insuffisantes")
-  # Détection des balayages des ranges
+    # Détection des balayages des ranges
     dernieres_bougies = bougies[-3:]
 
     resultats.append("🔎 BALAYAGES DES SESSIONS")
 
-        directions_sweeps_sessions = set() 
+    directions_sweeps_sessions = set()
+
     for nom, niveaux in ranges_sessions.items():
 
         if not niveaux:
