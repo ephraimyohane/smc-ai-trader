@@ -717,13 +717,13 @@ def decider_smc(
         else:
             raisons.append("FVG aligné non détecté.")
 
-        # Premium / Discount : 5 points
+             # Premium / Discount : 5 points
         if (
             (direction == "BUY" and zone_marche == "DISCOUNT")
             or (direction == "SELL" and zone_marche == "PREMIUM")
         ):
             score += 5
-            else:
+        else:
             if zone_marche == "DISCOUNT":
                 raisons.append(
                     f"DISCOUNT favorable aux BUY, mais direction actuelle {direction}."
@@ -733,7 +733,7 @@ def decider_smc(
                     f"PREMIUM favorable aux SELL, mais direction actuelle {direction}."
                 )
             else:
-                raisons.append("Zone Premium/Discount indéterminée.")
+                raisons.append("Zone Premium/Discount indéterminée.")   
     # Détermination de la stratégie
     if direction is not None:
         if (
