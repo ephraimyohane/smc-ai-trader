@@ -851,6 +851,7 @@ def analyser_smc(bougies, tendance_h1="NEUTRE"):
 
     resultats.append("🔎 BALAYAGES DES SESSIONS")
 
+        directions_sweeps_sessions = set() 
     for nom, niveaux in ranges_sessions.items():
 
         if not niveaux:
@@ -868,12 +869,14 @@ def analyser_smc(bougies, tendance_h1="NEUTRE"):
             for b in dernieres_bougies
         )
 
-        if sweep_high:
+       if sweep_high:
+            directions_sweeps_sessions.add("BAISSIER")
             resultats.append(
                 f"⚠️ {nom} : liquidité haute balayée"
             )
 
         elif sweep_low:
+            directions_sweeps_sessions.add("HAUSSIER")
             resultats.append(
                 f"⚠️ {nom} : liquidité basse balayée"
             )
@@ -881,7 +884,7 @@ def analyser_smc(bougies, tendance_h1="NEUTRE"):
         else:
             resultats.append(
                 f"{nom} : aucun balayage confirmé"
-            ) 
+            )
   # Détection des mèches de rejet
     wick_direction, resultat_wick = detecter_wick(bougies)
 
