@@ -302,17 +302,35 @@ async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "✅ Analyse SMC M15 terminée."
     )
 
+            lignes = rapport_complet.splitlines()
+
+    def extraire(mot, defaut="Information indisponible"):
+        return next(
+            (ligne for ligne in lignes if mot in ligne),
+            defaut
+        )
+
     rapport = (
-        "📊 ANALYSE SMC — EUR/USD\n"
-        "⏱ Timeframe : M15\n"
-        f"📈 Bougies analysées : {len(bougies_m15)}\n\n"
-        + resultat
+        "🤖 SMC AI TRADER\n"
+        "📊 EUR/USD — M15\n\n"
+        "🌍 CONTEXTE\n"
+        f"{extraire('Tendance H1')}\n"
+        f"{extraire('Tendance :')}\n"
+        f"{extraire('Zone actuelle :')}\n\n"
+        "🎯 DÉCISION\n"
+        f"{extraire('Signal :')}\n"
+        f"{extraire('Score :')}\n"
+        f"{extraire('Niveau :')}\n\n"
+        "📌 SCÉNARIO À SURVEILLER\n"
+        f"{extraire('SCÉNARIO SELL', 'Aucun scénario SELL')}\n"
+        f"{extraire('SCÉNARIO BUY', 'Aucun scénario BUY')}\n"
+        f"{extraire('Condition :')}\n"
+        f"{extraire('SL indicatif :')}\n"
+        f"{extraire('objectif TP', 'TP non disponible')}"
     )
 
-    for i in range(0, len(rapport), 4000):
-        await update.message.reply_text(
-            rapport[i:i + 4000]
-        )
+    await update.message.reply_text(rapport)
+
         
 async def actifs(update: Update, context: ContextTypes.DEFAULT_TYPE):
     liste = "\n".join(
