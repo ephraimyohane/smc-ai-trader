@@ -304,11 +304,23 @@ async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     lignes = rapport_complet.splitlines()
 
-    def extraire(mot, defaut="Information indisponible"):
+   def extraire(mot, defaut="Information indisponible"):
         return next(
             (ligne for ligne in lignes if mot in ligne),
             defaut
         )
+
+    h1 = extraire("Tendance H1").upper()
+    m15 = extraire("Tendance :").upper()
+
+    divergence = (
+        "⚠️ DIVERGENCE H1 / M15 : prudence, les tendances sont opposées."
+        if (
+            ("BAISSIER" in h1 and "HAUSSIER" in m15)
+            or ("HAUSSIER" in h1 and "BAISSIER" in m15)
+        )
+        else "✅ H1 et M15 : tendances alignées."
+    )
 
     rapport = (
         "🤖 SMC AI TRADER\n"
