@@ -323,7 +323,7 @@ async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE):
         f"{extraire('Niveau :')}\n\n"
         "📌 SCÉNARIO À SURVEILLER\n"
         f"{extraire('Direction H1 et M15', 'Aucun scénario disponible.')}"
-
+    )
     await update.message.reply_text(rapport)
 
         
