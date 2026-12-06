@@ -723,9 +723,17 @@ def decider_smc(
             or (direction == "SELL" and zone_marche == "PREMIUM")
         ):
             score += 5
-        else:
-            raisons.append("Zone Premium/Discount non favorable.")
-
+           else:
+            if zone_marche == "DISCOUNT":
+                raisons.append(
+                    f"DISCOUNT favorable aux BUY, mais direction actuelle {direction}."
+                )
+            elif zone_marche == "PREMIUM":
+                raisons.append(
+                    f"PREMIUM favorable aux SELL, mais direction actuelle {direction}."
+                )
+            else:
+                raisons.append("Zone Premium/Discount indéterminée.")
     # Détermination de la stratégie
     if direction is not None:
         if (
