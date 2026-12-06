@@ -723,7 +723,7 @@ def decider_smc(
             or (direction == "SELL" and zone_marche == "PREMIUM")
         ):
             score += 5
-           else:
+            else:
             if zone_marche == "DISCOUNT":
                 raisons.append(
                     f"DISCOUNT favorable aux BUY, mais direction actuelle {direction}."
