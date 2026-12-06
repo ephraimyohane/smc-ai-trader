@@ -1365,10 +1365,19 @@ def repondre_conversation(message):
 
 
 async def recevoir_capture(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    photo = update.message.photo[-1]
+
+    fichier = await context.bot.get_file(photo.file_id)
+
+    chemin = f"/tmp/capture_{update.message.message_id}.jpg"
+
+    await fichier.download_to_drive(chemin)
+
     await update.message.reply_text(
-        "📸 Capture MT5 reçue !\n\n"
-        "Je l'ai bien reçue. L'analyse visuelle SMC sera ajoutée ensuite."
+        "📸 Capture MT5 reçue et téléchargée !\n\n"
+        "Préparation de l'analyse visuelle SMC..."
     )
+    
 def main():
     if not TOKEN:
         raise RuntimeError("Token Telegram manquant.")
