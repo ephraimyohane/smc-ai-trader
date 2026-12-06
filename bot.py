@@ -1392,26 +1392,56 @@ def analyser_capture_gemini(chemin):
         prompt = """
         Tu es un analyste technique spécialisé en Smart Money Concepts (SMC).
 
-        Analyse cette capture d'écran MT5.
+        Analyse cette capture d'écran MT5 avec rigueur.
+        Réponds en français et reste concis.
 
-        Examine :
-        1. La tendance visible et la structure HH, HL, LH, LL.
-        2. Les BOS et CHoCH visibles.
-        3. Les balayages de liquidité.
-        4. Les Order Blocks récents.
-        5. Les Fair Value Gaps.
-        6. Les zones Premium et Discount si identifiables.
+        RÈGLES OBLIGATOIRES :
 
-        Termine par :
-        - Direction possible : BUY, SELL ou INCERTAIN.
-        - Confirmations présentes.
-        - Confirmations manquantes.
-        - Scénario conditionnel.
+        1. STRUCTURE :
+        Identifie HH, HL, LH et LL.
+        Distingue la tendance précédente de la dynamique actuelle.
 
-        N'invente aucun niveau de prix.
-        Si un élément est illisible ou incertain, indique-le.
-        Une capture seule ne suffit pas à confirmer une entrée.
+        2. BOS ET CHoCH :
+        Identifie les cassures uniquement si elles sont visibles.
+        Une cassure doit être confirmée par une clôture au-delà du niveau, pas seulement par une mèche.
+        Si la clôture est illisible, indique "non confirmé".
+
+        3. LIQUIDITÉ :
+        Distingue un balayage de liquidité confirmé d'une simple pénétration d'un niveau.
+
+        4. ORDER BLOCK :
+        Ne désigne pas automatiquement une zone de support ou résistance comme OB.
+        Vérifie qu'elle précède une impulsion significative.
+
+        5. FVG :
+        Vérifie l'existence d'un déséquilibre entre trois bougies.
+        Ne donne pas de zone approximative comme une certitude.
+
+        6. PREMIUM / DISCOUNT :
+        Précise le swing utilisé pour calculer la zone.
+        Si les points du swing ne sont pas identifiables, indique "indéterminé".
+
+        7. PRIX :
+        N'invente aucun niveau.
+        Utilise uniquement les prix réellement lisibles sur l'axe ou les étiquettes.
+
+        FORMAT DE RÉPONSE :
+
+        A. Éléments directement visibles.
+        B. Interprétations probables.
+        C. Éléments impossibles à confirmer.
+        D. Biais possible : BUY, SELL ou INCERTAIN.
+        E. Scénario conditionnel : ce qui doit se produire pour confirmer le biais.
+
+        IMPORTANT :
+        Un biais n'est pas un signal d'entrée.
+        Ne recommande aucune entrée sans confirmation.
+        Ne prétends jamais connaître les intentions des institutions.
+        Si la capture est insuffisante, dis-le clairement.
+
+        Maximum 1800 caractères.
         """
+        
 
         reponse = client_gemini.models.generate_content(
             model="gemini-3.1-flash-lite",
