@@ -282,7 +282,9 @@ async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "✅ Analyse du contexte H1 terminée."
     )
 
-    resultat = analyser_smc(bougies_m15, tendance_h1)
+    rapport_complet = analyser_smc(bougies_m15, tendance_h1)
+    context.user_data["dernier_rapport"] = rapport_complet
+    resultat = rapport_complet
 
     await update.message.reply_text(
         "✅ Analyse SMC M15 terminée."
