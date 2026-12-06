@@ -870,7 +870,7 @@ def analyser_smc(bougies, tendance_h1="NEUTRE"):
             for b in dernieres_bougies
         )
 
-       if sweep_high:
+        if sweep_high:
             directions_sweeps_sessions.add("BAISSIER")
             resultats.append(
                 f"⚠️ {nom} : liquidité haute balayée"
