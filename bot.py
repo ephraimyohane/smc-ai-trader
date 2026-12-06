@@ -304,7 +304,7 @@ async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     lignes = rapport_complet.splitlines()
 
-   def extraire(mot, defaut="Information indisponible"):
+def extraire(mot, defaut="Information indisponible"):
         return next(
             (ligne for ligne in lignes if mot in ligne),
             defaut
