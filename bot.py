@@ -225,7 +225,19 @@ def analyser_contexte_h1(bougies_h1):
         "creux": creux
     }
     
+async def details(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    rapport = context.user_data.get("dernier_rapport")
 
+    if not rapport:
+        await update.message.reply_text(
+            "Aucun rapport disponible. Lance d'abord /analyse."
+        )
+        return
+
+    for i in range(0, len(rapport), 4000):
+        await update.message.reply_text(
+            rapport[i:i + 4000]
+            )
 async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE): 
     await update.message.reply_text(
         "⏳ Analyse SMC en cours...\n"
@@ -1512,7 +1524,8 @@ def main():
     app = Application.builder().token(TOKEN).build()
 
     app.add_handler(CommandHandler("start", start))
-    app.add_handler(CommandHandler("analyse", analyse))
+    app.add_handler(CommandHandler("analyse", analyse)) 
+    app.add_handler(CommandHandler("details", details))
     app.add_handler(CommandHandler("actifs", actifs))
     app.add_handler(CommandHandler("status", status))
     app.add_handler(CommandHandler("aide", aide))
