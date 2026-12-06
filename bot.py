@@ -322,12 +322,7 @@ async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE):
         f"{extraire('Score :')}\n"
         f"{extraire('Niveau :')}\n\n"
         "📌 SCÉNARIO À SURVEILLER\n"
-        f"{extraire('SCÉNARIO SELL', 'Aucun scénario SELL')}\n"
-        f"{extraire('SCÉNARIO BUY', 'Aucun scénario BUY')}\n"
-        f"{extraire('Condition :')}\n"
-        f"{extraire('SL indicatif :')}\n"
-        f"{extraire('objectif TP', 'TP non disponible')}"
-    )
+        f"{extraire('Direction H1 et M15', 'Aucun scénario disponible.')}"
 
     await update.message.reply_text(rapport)
 
