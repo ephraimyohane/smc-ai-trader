@@ -302,8 +302,9 @@ async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "✅ Analyse SMC M15 terminée."
     )
 
-    lignes = rapport_complet.splitlines()
-        def extraire(mot, defaut="Information indisponible"):
+        lignes = rapport_complet.splitlines()
+
+    def extraire(mot, defaut="Information indisponible"):
         return next(
             (ligne for ligne in lignes if mot in ligne),
             defaut
@@ -320,7 +321,6 @@ async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE):
         )
         else "✅ H1 et M15 : tendances alignées."
     )
-
     rapport = (
         "🤖 SMC AI TRADER\n"
         "📊 EUR/USD — M15\n\n"
