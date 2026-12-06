@@ -302,7 +302,7 @@ async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "✅ Analyse SMC M15 terminée."
     )
 
-     lignes = rapport_complet.splitlines()
+    lignes = rapport_complet.splitlines()
 
     def extraire(mot, defaut="Information indisponible"):
         return next(
