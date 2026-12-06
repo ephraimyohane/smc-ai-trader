@@ -2,6 +2,9 @@
 import os
 import logging
 import requests
+import asyncio
+from google import genai
+from google.genai import types
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
@@ -21,6 +24,14 @@ TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
 MARCHES = ["EURUSD", "FLIPX1", "FLIPX2", "FLIPX3", "FLIPX4", "FLIPX5", "FX V20"] 
 
 API_KEY = os.getenv("TWELVE_DATA_API_KEY")
+
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+
+client_gemini = (
+    genai.Client(api_key=GEMINI_API_KEY)
+    if GEMINI_API_KEY
+    else None
+)
 
 
 def recuperer_bougies_forex(symbole="EUR/USD", intervalle="15min"): 
@@ -1364,6 +1375,55 @@ def repondre_conversation(message):
         return None
 
 
+def analyser_capture_gemini(chemin):
+
+    if not client_gemini:
+        return "❌ Clé API Gemini introuvable."
+
+    try:
+        with open(chemin, "rb") as fichier:
+            image_bytes = fichier.read()
+
+        image = types.Part.from_bytes(
+            data=image_bytes,
+            mime_type="image/jpeg"
+        )
+
+        prompt = """
+        Tu es un analyste technique spécialisé en Smart Money Concepts (SMC).
+
+        Analyse cette capture d'écran MT5.
+
+        Examine :
+        1. La tendance visible et la structure HH, HL, LH, LL.
+        2. Les BOS et CHoCH visibles.
+        3. Les balayages de liquidité.
+        4. Les Order Blocks récents.
+        5. Les Fair Value Gaps.
+        6. Les zones Premium et Discount si identifiables.
+
+        Termine par :
+        - Direction possible : BUY, SELL ou INCERTAIN.
+        - Confirmations présentes.
+        - Confirmations manquantes.
+        - Scénario conditionnel.
+
+        N'invente aucun niveau de prix.
+        Si un élément est illisible ou incertain, indique-le.
+        Une capture seule ne suffit pas à confirmer une entrée.
+        """
+
+        reponse = client_gemini.models.generate_content(
+            model="gemini-3.1-flash-lite",
+            contents=[image, prompt]
+        )
+
+        return reponse.text or "Aucune analyse retournée."
+
+    except Exception:
+        logging.exception("Erreur analyse Gemini")
+        return "❌ Impossible d'analyser cette capture."
+    
 async def recevoir_capture(update: Update, context: ContextTypes.DEFAULT_TYPE):
     photo = update.message.photo[-1]
 
@@ -1373,11 +1433,17 @@ async def recevoir_capture(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     await fichier.download_to_drive(chemin)
 
+
     await update.message.reply_text(
-        "📸 Capture MT5 reçue et téléchargée !\n\n"
-        "Préparation de l'analyse visuelle SMC..."
+        "🔍 Analyse visuelle en cours..."
     )
-    
+
+    analyse = await asyncio.to_thread(
+        analyser_capture_gemini, chemin
+    )
+
+    await update.message.reply_text(analyse[:3900])
+        
 def main():
     if not TOKEN:
         raise RuntimeError("Token Telegram manquant.")
