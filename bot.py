@@ -625,16 +625,77 @@ def analyser_smc(bougies):
             tp_buy.append(niveau)
         if len(tp_buy) == 3:
             break   
-    # Détermination de la tendance M15
-    tendance = "NEUTRE"
+    
+# DÉTERMINATION DE LA STRUCTURE M15
+tendance = "NEUTRE"
 
-    if len(sommets) >= 2 and len(creux) >= 2:
-        if sommets[-1] > sommets[-2] and creux[-1] > creux[-2]:
-            tendance = "HAUSSIERE"
-        elif sommets[-1] < sommets[-2] and creux[-1] < creux[-2]:
-            tendance = "BAISSIERE"
+if len(sommets) >= 2 and len(creux) >= 2:
+    if sommets[-1] > sommets[-2] and creux[-1] > creux[-2]:
+        tendance = "HAUSSIERE"
 
-    resultats.append(f"📊 Tendance M15 : {tendance}")
+    elif sommets[-1] < sommets[-2] and creux[-1] < creux[-2]:
+        tendance = "BAISSIERE"
+
+# CLASSIFICATION DU MARCHÉ
+situation_marche = "TRANSITION"
+borne_haute = None
+borne_basse = None
+
+# Examiner les 20 dernières bougies
+fenetre = bougies[-20:]
+
+if fenetre:
+    borne_haute = max(b["high"] for b in fenetre)
+    borne_basse = min(b["low"] for b in fenetre)
+
+    amplitude = borne_haute - borne_basse
+
+    # Vérifier les réactions proches des deux bornes
+    touches_hautes = sum(
+        1 for b in fenetre
+        if b["high"] >= borne_haute - amplitude * 0.15
+    )
+
+    touches_basses = sum(
+        1 for b in fenetre
+        if b["low"] <= borne_basse + amplitude * 0.15
+    )
+
+    if tendance == "HAUSSIERE":
+        if direction_bos == "BAISSIER":
+            situation_marche = "TRANSITION"
+        else:
+            situation_marche = "TENDANCE HAUSSIERE"
+
+    elif tendance == "BAISSIERE":
+        if direction_bos == "HAUSSIER":
+            situation_marche = "TRANSITION"
+        else:
+            situation_marche = "TENDANCE BAISSIERE"
+
+    elif touches_hautes >= 2 and touches_basses >= 2:
+        situation_marche = "CONSOLIDATION"
+
+    else:
+        situation_marche = "TRANSITION"
+
+resultats.append(f"📊 Tendance M15 : {tendance}")
+resultats.append(f"🌍 Situation du marché : {situation_marche}")
+
+if situation_marche == "CONSOLIDATION":
+    resultats.append(f"🔺 Borne haute : {borne_haute:.5f}")
+    resultats.append(f"🔻 Borne basse : {borne_basse:.5f}")
+    resultats.append("⏳ Éviter les entrées au milieu du range.")
+
+elif situation_marche == "TRANSITION":
+    resultats.append("⚠️ Structure incertaine : attendre une cassure confirmée.")
+
+elif situation_marche == "TENDANCE HAUSSIERE":
+    resultats.append("🟢 Rechercher prioritairement les opportunités BUY.")
+
+elif situation_marche == "TENDANCE BAISSIERE":
+    resultats.append("🔴 Rechercher prioritairement les opportunités SELL.")
+
 
     resultats.append("📌 SCÉNARIO CONDITIONNEL")
 
@@ -651,7 +712,8 @@ def analyser_smc(bougies):
         resultats.append("✅ ENTRÉE DIRECTE POSSIBLE APRÈS REJET IDM.")
 
     if (
-        direction_bos == "BAISSIER"
+        situation_marche == "TENDANCE BAISSIERE"
+        and direction_bos == "BAISSIER"
         and idm["balayage"]
         and tendance == "BAISSIERE"
         and creux
@@ -670,8 +732,9 @@ def analyser_smc(bougies):
         for i, niveau in enumerate(tp_sell, start=1):
             resultats.append(f"🎯 TP{i} : {niveau:.5f}")
 
-    elif (
-        direction_bos == "HAUSSIER"
+        elif (
+        situation_marche == "TENDANCE HAUSSIERE"
+        and direction_bos == "HAUSSIER"
         and idm["balayage"]
         and tendance == "HAUSSIERE"
         and sommets
