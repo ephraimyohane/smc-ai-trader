@@ -321,6 +321,18 @@ async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE):
         )
         else "✅ H1 et M15 : tendances alignées."
     )
+        debut_scenario = next(
+        (
+            i for i, ligne in enumerate(lignes)
+            if "📌 SCÉNARIO CONDITIONNEL" in ligne
+        ),
+        None
+    )
+
+    if debut_scenario is not None:
+        scenario = "\n".join(lignes[debut_scenario + 1:])
+    else:
+        scenario = "Aucun scénario disponible."
     rapport = (
         "🤖 SMC AI TRADER\n"
         "📊 EUR/USD — M15\n\n"
@@ -333,7 +345,7 @@ async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE):
         f"{extraire('Score :')}\n"
         f"{extraire('Niveau :')}\n\n"
         "📌 SCÉNARIO À SURVEILLER\n"
-        f"{extraire('Direction H1 et M15', 'Aucun scénario disponible.')}"
+        f"{scenario}"
     )
     await update.message.reply_text(rapport)
 
