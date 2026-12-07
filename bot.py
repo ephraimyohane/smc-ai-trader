@@ -766,15 +766,15 @@ elif situation_marche == "TENDANCE BAISSIERE":
                 f"🛑 SL indicatif au-dessous de : {idm['meche']:.5f}"
             )
 
-        for i, niveau in enumerate(tp_buy, start=1):
-            resultats.append(f"🎯 TP{i} : {niveau:.5f}")
+            for i, niveau in enumerate(tp_buy, start=1):
+        resultats.append(f"🎯 TP{i} : {niveau:.5f}")
 
     else:
         resultats.append(
             "⏳ Aucun signal : attendre l'alignement BOS + IDM + structure."
         )
 
-        return "\n".join(resultats)     
+    return "\n".join(resultats)
 async def testsmc(update: Update, context: ContextTypes.DEFAULT_TYPE):
     
     bougies = [
