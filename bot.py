@@ -547,13 +547,13 @@ def analyser_smc(bougies):
     else:
         resultats.append("Aucun BOS confirmé récemment.") 
             # 3. Détection du balayage IDM
-    idm = detecter_idm(
+        idm = detecter_idm(
         bougies,
         direction_bos,
         niveau_idm
     )
 
-        resultats.append(idm["message"])
+    resultats.append(idm["message"])
 
     if idm["confirmation"]:
         resultats.append("✅ CONFIRMATION D'ENTRÉE PAR ENGLOBEMENT")
