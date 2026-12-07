@@ -652,7 +652,7 @@ def analyser_smc(bougies):
     else:
         resultats.append("✅ ENTRÉE DIRECTE POSSIBLE APRÈS REJET IDM.")
 
-            if (
+      if (
         direction_bos == "BAISSIER"
         and idm["balayage"]
         and tendance == "BAISSIERE"
