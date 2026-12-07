@@ -152,16 +152,17 @@ async def details(update: Update, context: ContextTypes.DEFAULT_TYPE):
         await update.message.reply_text(
             rapport[i:i + 4000]
             )
-async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE): 
+async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
         "⏳ Analyse SMC en cours...\n"
         "Récupération des données M15."
-        # Récupération M15
+    )
+
+    # Récupération M15
     bougies_m15, erreur_m15 = recuperer_bougies_forex(
         "EUR/USD",
         intervalle="15min"
     )
-
     await update.message.reply_text("✅ Récupération M15 terminée.")
 
     # Vérification des erreurs
