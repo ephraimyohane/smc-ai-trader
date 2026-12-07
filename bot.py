@@ -756,6 +756,7 @@ elif situation_marche == "TENDANCE BAISSIERE":
     ):
         resultats.append("🟢 SCÉNARIO BUY")
 
+        
         if idm["confirmation"]:
             resultats.append("Entrée après confirmation par englobement.")
         else:
@@ -766,8 +767,8 @@ elif situation_marche == "TENDANCE BAISSIERE":
                 f"🛑 SL indicatif au-dessous de : {idm['meche']:.5f}"
             )
 
-            for i, niveau in enumerate(tp_buy, start=1):
-        resultats.append(f"🎯 TP{i} : {niveau:.5f}")
+        for i, niveau in enumerate(tp_buy, start=1):
+            resultats.append(f"🎯 TP{i} : {niveau:.5f}")
 
     else:
         resultats.append(
@@ -775,8 +776,10 @@ elif situation_marche == "TENDANCE BAISSIERE":
         )
 
     return "\n".join(resultats)
+
+
 async def testsmc(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    
+                                          
     bougies = [
         {"open": 1.1000, "high": 1.1010, "low": 1.0990, "close": 1.1005},
         {"open": 1.1005, "high": 1.1020, "low": 1.1000, "close": 1.1015},
