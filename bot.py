@@ -447,28 +447,22 @@ def detecter_choch(bougies):
 
     return f"Aucun CHoCH détecté. Tendance : {tendance}."                
 
+
 def analyser_smc(bougies):
     """
-    Analyse une liste de bougies OHLC.
-    Chaque bougie contient : open, high, low, close.
+    Analyse SMC sur les bougies M15.
     """
 
     if len(bougies) < 7:
         return "Il faut au moins 7 bougies pour commencer l'analyse."
 
-    resultats = []  
-  
-    # Détection du CHoCH
+    resultats = []
+
+    # 1. DETECTION DU CHOCH
     resultat_choch = detecter_choch(bougies)
-
-    if "CHoCH BAISSIER potentiel" in resultat_choch:
-        choch_direction = "BAISSIER"
-
-    elif "CHoCH HAUSSIER potentiel" in resultat_choch:
-        choch_direction = "HAUSSIER"
-
     resultats.append(resultat_choch)
-    # 1. Identification des swings
+
+    # 2. IDENTIFICATION DES SWINGS
     sommets = []
     creux = []
 
@@ -485,15 +479,17 @@ def analyser_smc(bougies):
             bougie["low"] < bougies[j]["low"]
             for j in range(i - 2, i + 3) if j != i
         ):
-            creux.append(bougie["low"])   
+            creux.append(bougie["low"])
+
     if len(sommets) >= 2 and len(creux) >= 2:
-           resultats.append(
+        resultats.append(
             f"🔎 Deux derniers sommets : {sommets[-2]} → {sommets[-1]}"
         )
-           resultats.append(
+        resultats.append(
             f"🔎 Deux derniers creux : {creux[-2]} → {creux[-1]}"
-           ) 
-            # 2. Détection du BOS récent
+        )
+
+    # 3. DETECTION DU BOS RECENT
     direction_bos = None
     niveau_bos = None
     niveau_idm = None
@@ -525,7 +521,10 @@ def analyser_smc(bougies):
         if sommets_connus:
             dernier_sommet = sommets_connus[-1]
 
-            if precedente["close"] <= dernier_sommet and actuelle["close"] > dernier_sommet:
+            if (
+                precedente["close"] <= dernier_sommet
+                and actuelle["close"] > dernier_sommet
+            ):
                 direction_bos = "HAUSSIER"
                 niveau_bos = dernier_sommet
                 niveau_idm = creux_connus[-1] if creux_connus else None
@@ -533,19 +532,27 @@ def analyser_smc(bougies):
         if creux_connus:
             dernier_creux = creux_connus[-1]
 
-            if precedente["close"] >= dernier_creux and actuelle["close"] < dernier_creux:
+            if (
+                precedente["close"] >= dernier_creux
+                and actuelle["close"] < dernier_creux
+            ):
                 direction_bos = "BAISSIER"
                 niveau_bos = dernier_creux
                 niveau_idm = sommets_connus[-1] if sommets_connus else None
 
     if direction_bos == "HAUSSIER":
-        resultats.append(f"🟢 BOS HAUSSIER confirmé : {niveau_bos:.5f}")
+        resultats.append(
+            f"🟢 BOS HAUSSIER confirmé : {niveau_bos:.5f}"
+        )
     elif direction_bos == "BAISSIER":
-        resultats.append(f"🔴 BOS BAISSIER confirmé : {niveau_bos:.5f}")
+        resultats.append(
+            f"🔴 BOS BAISSIER confirmé : {niveau_bos:.5f}"
+        )
     else:
-        resultats.append("Aucun BOS confirmé récemment.") 
-            # 3. Détection du balayage IDM
-        idm = detecter_idm(
+        resultats.append("Aucun BOS confirmé récemment.")
+
+    # 4. DETECTION DU BALAYAGE IDM
+    idm = detecter_idm(
         bougies,
         direction_bos,
         niveau_idm
@@ -560,11 +567,13 @@ def analyser_smc(bougies):
         resultats.append(
             f"📍 Mèche de balayage : {idm['meche']:.5f}"
         )
+
     if niveau_idm is not None:
         resultats.append(
             f"📍 Niveau IDM : {niveau_idm:.5f}"
         )
-            # Calcul de l'ATR sur 14 bougies
+
+    # 5. CALCUL DE L'ATR
     periodes_atr = 14
     plages = []
 
@@ -578,44 +587,48 @@ def analyser_smc(bougies):
             abs(high - close_precedent),
             abs(low - close_precedent)
         )
+
         plages.append(plage)
 
-        atr = (
+    atr = (
         sum(plages[-periodes_atr:]) / periodes_atr
         if len(plages) >= periodes_atr
         else 0
     )
 
     if atr == 0:
-        resultats.append("⚠️ ATR insuffisant : objectifs TP non calculés.")
+        resultats.append(
+            "⚠️ ATR insuffisant : objectifs TP non fiables."
+        )
 
-    # Préparation des niveaux de liquidité avec filtre ATR
+    # 6. PREPARATION DES OBJECTIFS TP
     distance_min = atr * 0.5
+    dernier_prix = bougies[-1]["close"]
 
     niveaux_tp_sell = sorted(
         set(
             niveau for niveau in creux
-            if niveau < bougies[-1]["close"] - distance_min
+            if niveau < dernier_prix - distance_min
             and niveau != creux[-1]
         ),
         reverse=True
-    )
+    ) if creux else []
 
     niveaux_tp_buy = sorted(
         set(
             niveau for niveau in sommets
-            if niveau > bougies[-1]["close"] + distance_min
+            if niveau > dernier_prix + distance_min
             and niveau != sommets[-1]
         )
-    )
+    ) if sommets else []
 
-        # Sélection des TP avec espacement minimal
     distance_tp = atr * 0.5
-    
+
     tp_sell = []
     for niveau in niveaux_tp_sell:
         if not tp_sell or abs(niveau - tp_sell[-1]) >= distance_tp:
             tp_sell.append(niveau)
+
         if len(tp_sell) == 3:
             break
 
@@ -623,80 +636,99 @@ def analyser_smc(bougies):
     for niveau in niveaux_tp_buy:
         if not tp_buy or abs(niveau - tp_buy[-1]) >= distance_tp:
             tp_buy.append(niveau)
+
         if len(tp_buy) == 3:
-            break   
-    
-# DÉTERMINATION DE LA STRUCTURE M15
-tendance = "NEUTRE"
+            break
 
-if len(sommets) >= 2 and len(creux) >= 2:
-    if sommets[-1] > sommets[-2] and creux[-1] > creux[-2]:
-        tendance = "HAUSSIERE"
+    # 7. DETERMINATION DE LA STRUCTURE M15
+    tendance = "NEUTRE"
 
-    elif sommets[-1] < sommets[-2] and creux[-1] < creux[-2]:
-        tendance = "BAISSIERE"
+    if len(sommets) >= 2 and len(creux) >= 2:
+        if (
+            sommets[-1] > sommets[-2]
+            and creux[-1] > creux[-2]
+        ):
+            tendance = "HAUSSIERE"
 
-# CLASSIFICATION DU MARCHÉ
-situation_marche = "TRANSITION"
-borne_haute = None
-borne_basse = None
+        elif (
+            sommets[-1] < sommets[-2]
+            and creux[-1] < creux[-2]
+        ):
+            tendance = "BAISSIERE"
 
-# Examiner les 20 dernières bougies
-fenetre = bougies[-20:]
+    # 8. CLASSIFICATION DU MARCHE
+    situation_marche = "TRANSITION"
+    borne_haute = None
+    borne_basse = None
 
-if fenetre:
-    borne_haute = max(b["high"] for b in fenetre)
-    borne_basse = min(b["low"] for b in fenetre)
+    fenetre = bougies[-20:]
 
-    amplitude = borne_haute - borne_basse
+    if fenetre:
+        borne_haute = max(b["high"] for b in fenetre)
+        borne_basse = min(b["low"] for b in fenetre)
 
-    # Vérifier les réactions proches des deux bornes
-    touches_hautes = sum(
-        1 for b in fenetre
-        if b["high"] >= borne_haute - amplitude * 0.15
+        amplitude = borne_haute - borne_basse
+
+        touches_hautes = sum(
+            1 for b in fenetre
+            if b["high"] >= borne_haute - amplitude * 0.15
+        )
+
+        touches_basses = sum(
+            1 for b in fenetre
+            if b["low"] <= borne_basse + amplitude * 0.15
+        )
+
+        if tendance == "HAUSSIERE":
+            if direction_bos == "BAISSIER":
+                situation_marche = "TRANSITION"
+            else:
+                situation_marche = "TENDANCE HAUSSIERE"
+
+        elif tendance == "BAISSIERE":
+            if direction_bos == "HAUSSIER":
+                situation_marche = "TRANSITION"
+            else:
+                situation_marche = "TENDANCE BAISSIERE"
+
+        elif touches_hautes >= 2 and touches_basses >= 2:
+            situation_marche = "CONSOLIDATION"
+
+        else:
+            situation_marche = "TRANSITION"
+
+    resultats.append(f"📊 Tendance M15 : {tendance}")
+    resultats.append(
+        f"🌍 Situation du marché : {situation_marche}"
     )
 
-    touches_basses = sum(
-        1 for b in fenetre
-        if b["low"] <= borne_basse + amplitude * 0.15
-    )
+    if situation_marche == "CONSOLIDATION":
+        resultats.append(
+            f"🔺 Borne haute : {borne_haute:.5f}"
+        )
+        resultats.append(
+            f"🔻 Borne basse : {borne_basse:.5f}"
+        )
+        resultats.append(
+            "⏳ Éviter les entrées au milieu du range."
+        )
 
-    if tendance == "HAUSSIERE":
-        if direction_bos == "BAISSIER":
-            situation_marche = "TRANSITION"
-        else:
-            situation_marche = "TENDANCE HAUSSIERE"
+    elif situation_marche == "TRANSITION":
+        resultats.append(
+            "⚠️ Structure incertaine : attendre une cassure confirmée."
+        )
 
-    elif tendance == "BAISSIERE":
-        if direction_bos == "HAUSSIER":
-            situation_marche = "TRANSITION"
-        else:
-            situation_marche = "TENDANCE BAISSIERE"
+    elif situation_marche == "TENDANCE HAUSSIERE":
+        resultats.append(
+            "🟢 Rechercher prioritairement les opportunités BUY."
+        )
 
-    elif touches_hautes >= 2 and touches_basses >= 2:
-        situation_marche = "CONSOLIDATION"
+    elif situation_marche == "TENDANCE BAISSIERE":
+        resultats.append(
+            "🔴 Rechercher prioritairement les opportunités SELL."
+        )
 
-    else:
-        situation_marche = "TRANSITION"
-
-resultats.append(f"📊 Tendance M15 : {tendance}")
-resultats.append(f"🌍 Situation du marché : {situation_marche}")
-
-if situation_marche == "CONSOLIDATION":
-    resultats.append(f"🔺 Borne haute : {borne_haute:.5f}")
-    resultats.append(f"🔻 Borne basse : {borne_basse:.5f}")
-    resultats.append("⏳ Éviter les entrées au milieu du range.")
-
-elif situation_marche == "TRANSITION":
-    resultats.append("⚠️ Structure incertaine : attendre une cassure confirmée.")
-
-elif situation_marche == "TENDANCE HAUSSIERE":
-    resultats.append("🟢 Rechercher prioritairement les opportunités BUY.")
-
-elif situation_marche == "TENDANCE BAISSIERE":
-    resultats.append("🔴 Rechercher prioritairement les opportunités SELL.")
-
-
+    # 9. DECISION DU MOTEUR SMC
     resultats.append("📌 SCÉNARIO CONDITIONNEL")
 
     if direction_bos is None:
@@ -706,11 +738,16 @@ elif situation_marche == "TENDANCE BAISSIERE":
         resultats.append("⏳ ATTENTE : balayage de l'IDM.")
 
     elif idm["confirmation"]:
-        resultats.append("✅ ENTRÉE CONFIRMÉE PAR ENGLOBEMENT.")
+        resultats.append(
+            "✅ ENTRÉE CONFIRMÉE PAR ENGLOBEMENT."
+        )
 
     else:
-        resultats.append("✅ ENTRÉE DIRECTE POSSIBLE APRÈS REJET IDM.")
+        resultats.append(
+            "✅ ENTRÉE DIRECTE POSSIBLE APRÈS REJET IDM."
+        )
 
+    # 10. SCENARIO SELL
     if (
         situation_marche == "TENDANCE BAISSIERE"
         and direction_bos == "BAISSIER"
@@ -721,9 +758,13 @@ elif situation_marche == "TENDANCE BAISSIERE":
         resultats.append("🔴 SCÉNARIO SELL")
 
         if idm["confirmation"]:
-            resultats.append("Entrée après confirmation par englobement.")
+            resultats.append(
+                "Entrée après confirmation par englobement."
+            )
         else:
-            resultats.append("Entrée directe après clôture du rejet IDM.")
+            resultats.append(
+                "Entrée directe après clôture du rejet IDM."
+            )
 
         if idm["meche"] is not None:
             resultats.append(
@@ -733,6 +774,7 @@ elif situation_marche == "TENDANCE BAISSIERE":
         for i, niveau in enumerate(tp_sell, start=1):
             resultats.append(f"🎯 TP{i} : {niveau:.5f}")
 
+    # 11. SCENARIO BUY
     elif (
         situation_marche == "TENDANCE HAUSSIERE"
         and direction_bos == "HAUSSIER"
@@ -743,9 +785,13 @@ elif situation_marche == "TENDANCE BAISSIERE":
         resultats.append("🟢 SCÉNARIO BUY")
 
         if idm["confirmation"]:
-            resultats.append("Entrée après confirmation par englobement.")
+            resultats.append(
+                "Entrée après confirmation par englobement."
+            )
         else:
-            resultats.append("Entrée directe après clôture du rejet IDM.")
+            resultats.append(
+                "Entrée directe après clôture du rejet IDM."
+            )
 
         if idm["meche"] is not None:
             resultats.append(
@@ -759,8 +805,9 @@ elif situation_marche == "TENDANCE BAISSIERE":
         resultats.append(
             "⏳ Aucun signal : attendre l'alignement BOS + IDM + structure."
         )
-    return "\n".join(resultats)
 
+    return "\n".join(resultats)
+        
 async def testsmc(update: Update, context: ContextTypes.DEFAULT_TYPE):
                                           
     bougies = [
