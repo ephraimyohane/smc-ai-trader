@@ -184,7 +184,7 @@ async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE):
     context.user_data["dernier_rapport"] = rapport_complet
     resultat = rapport_complet
 
-    await update.message.reply_text(
+    await update.message.reply_text(rapport_complet)
         "✅ Analyse SMC M15 terminée."
     )
 
