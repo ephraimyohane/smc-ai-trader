@@ -712,8 +712,6 @@ elif situation_marche == "TENDANCE BAISSIERE":
         resultats.append("✅ ENTRÉE DIRECTE POSSIBLE APRÈS REJET IDM.")
 
     if (
-    
-    if (
         situation_marche == "TENDANCE BAISSIERE"
         and direction_bos == "BAISSIER"
         and idm["balayage"]
