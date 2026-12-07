@@ -313,7 +313,7 @@ async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE):
     h1 = extraire("Tendance H1").upper()
     m15 = extraire("Tendance :").upper()
 
-        divergence = (
+    divergence = (
         "⚠️ DIVERGENCE H1 / M15 : prudence, les tendances sont opposées."
         if (
             ("BAISSIER" in h1 and "HAUSSIER" in m15)
