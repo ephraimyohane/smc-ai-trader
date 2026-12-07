@@ -714,10 +714,27 @@ def analyser_smc(bougies):
         ):
             situation_marche = "CONSOLIDATION"
 
+        
         else:
             situation_marche = "TRANSITION"
-                
 
+    resultats.append(f"📊 Tendance M15 : {tendance}")
+    resultats.append(f"🌍 Situation du marché : {situation_marche}")
+
+    if situation_marche == "CONSOLIDATION":
+        resultats.append(f"🔺 Borne haute : {borne_haute:.5f}")
+        resultats.append(f"🔻 Borne basse : {borne_basse:.5f}")
+        resultats.append("⏳ Éviter les entrées au milieu du range.")
+
+    elif situation_marche == "TRANSITION":
+        resultats.append("⚠️ Attendre une cassure confirmée.")
+
+    elif situation_marche == "TENDANCE HAUSSIERE":
+        resultats.append("🟢 Rechercher prioritairement les BUY.")
+
+    elif situation_marche == "TENDANCE BAISSIERE":
+        resultats.append("🔴 Rechercher prioritairement les SELL.")
+                           
     # 9. DECISION DU MOTEUR SMC
     resultats.append("📌 SCÉNARIO CONDITIONNEL")
 
