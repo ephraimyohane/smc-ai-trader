@@ -1301,10 +1301,14 @@ def analyser_smc(bougies, tendance_h1="NEUTRE"):
     if tendance_scenario == "NEUTRE":
         tendance_scenario = tendance_h1
 
-    tendance_scenario = (tendance_scenario or "").upper()
-    tendance_scenario = tendance_scenario.replace("BAISSIER", "BAISSIERE")
-    tendance_scenario = tendance_scenario.replace("HAUSSIER", "HAUSSIERE")
+        tendance_scenario = (tendance_scenario or "").upper()
 
+    if "BAISSIER" in tendance_scenario:
+        tendance_scenario = "BAISSIERE"
+    elif "HAUSSIER" in tendance_scenario:
+        tendance_scenario = "HAUSSIERE"
+    else:
+        tendance_scenario = "NEUTRE"
     if len(sommets) > 0 and len(creux) > 0:
 
         dernier_sommet = sommets[-1]
