@@ -652,13 +652,14 @@ def analyser_smc(bougies):
     else:
         resultats.append("✅ ENTRÉE DIRECTE POSSIBLE APRÈS REJET IDM.")
 
-        if (
+            if (
         direction_bos == "BAISSIER"
         and idm["balayage"]
         and tendance == "BAISSIERE"
         and creux
     ):
         resultats.append("🔴 SCÉNARIO SELL")
+
         if idm["confirmation"]:
             resultats.append("Entrée après confirmation par englobement.")
         else:
@@ -679,10 +680,12 @@ def analyser_smc(bougies):
         and sommets
     ):
         resultats.append("🟢 SCÉNARIO BUY")
+
         if idm["confirmation"]:
             resultats.append("Entrée après confirmation par englobement.")
         else:
             resultats.append("Entrée directe après clôture du rejet IDM.")
+
         if idm["meche"] is not None:
             resultats.append(
                 f"🛑 SL indicatif au-dessous de : {idm['meche']:.5f}"
@@ -694,7 +697,7 @@ def analyser_smc(bougies):
     else:
         resultats.append(
             "⏳ Aucun signal : attendre l'alignement BOS + IDM + structure."
-            )
+        )
     return "\n".join(resultats)
 async def testsmc(update: Update, context: ContextTypes.DEFAULT_TYPE):
     
