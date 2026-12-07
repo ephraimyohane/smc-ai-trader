@@ -712,19 +712,7 @@ elif situation_marche == "TENDANCE BAISSIERE":
         resultats.append("✅ ENTRÉE DIRECTE POSSIBLE APRÈS REJET IDM.")
 
     if (
-        situation_marche == "TENDANCE BAISSIERE"
-        and direction_bos == "BAISSIER"
-        and idm["balayage"]
-        and tendance == "BAISSIERE"
-        and creux
-    ):
-        resultats.append("🔴 SCÉNARIO SELL")
-
-        if idm["confirmation"]:
-            resultats.append("Entrée après confirmation par englobement.")
-        else:
-            resultats.append("Entrée directe après clôture du rejet IDM.")
-        
+    
     if (
         situation_marche == "TENDANCE BAISSIERE"
         and direction_bos == "BAISSIER"
@@ -756,7 +744,6 @@ elif situation_marche == "TENDANCE BAISSIERE":
     ):
         resultats.append("🟢 SCÉNARIO BUY")
 
-        
         if idm["confirmation"]:
             resultats.append("Entrée après confirmation par englobement.")
         else:
@@ -775,7 +762,8 @@ elif situation_marche == "TENDANCE BAISSIERE":
             "⏳ Aucun signal : attendre l'alignement BOS + IDM + structure."
         )
 
-   return "\n".join(resultats)
+    return "\n".join(resultats)
+
 async def testsmc(update: Update, context: ContextTypes.DEFAULT_TYPE):
                                           
     bougies = [
