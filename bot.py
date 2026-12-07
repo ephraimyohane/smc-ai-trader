@@ -179,26 +179,24 @@ async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE):
         )
         return
 
-            # Analyse SMC M15
+                # Analyse SMC M15
     rapport_complet = analyser_smc(bougies_m15)
     context.user_data["dernier_rapport"] = rapport_complet
     resultat = rapport_complet
 
-    await update.message.reply_text(rapport_complet)
+    await update.message.reply_text(
         "✅ Analyse SMC M15 terminée."
     )
 
     lignes = rapport_complet.splitlines()
-    
+
     def extraire(mot, defaut="Information indisponible"):
         return next(
             (ligne for ligne in lignes if mot in ligne),
             defaut
         )
 
-    await update.message.reply_text(rapport)
-
-        
+    await update.message.reply_text(rapport_complet)
 async def actifs(update: Update, context: ContextTypes.DEFAULT_TYPE):
     liste = "\n".join(
         f"{i}. {marche}"
