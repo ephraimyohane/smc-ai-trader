@@ -1315,6 +1315,9 @@ def analyser_smc(bougies, tendance_h1="NEUTRE"):
     if tendance_scenario == "NEUTRE":
         tendance_scenario = tendance_h1
 
+    if (tendance_scenario or "").upper() == "NEUTRE" and direction_bos:
+        tendance_scenario = direction_bos
+
         tendance_scenario = (tendance_scenario or "").upper()
 
     if "BAISSIER" in tendance_scenario:
