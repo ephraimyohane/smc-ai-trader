@@ -652,7 +652,7 @@ def analyser_smc(bougies):
     else:
         resultats.append("✅ ENTRÉE DIRECTE POSSIBLE APRÈS REJET IDM.")
 
-       if (
+    if (
         direction_bos == "BAISSIER"
         and idm["balayage"]
         and tendance == "BAISSIERE"
@@ -664,7 +664,6 @@ def analyser_smc(bougies):
             resultats.append("Entrée après confirmation par englobement.")
         else:
             resultats.append("Entrée directe après clôture du rejet IDM.")
-
         if idm["meche"] is not None:
             resultats.append(
                 f"🛑 SL indicatif au-dessus de : {idm['meche']:.5f}"
