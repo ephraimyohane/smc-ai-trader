@@ -759,7 +759,6 @@ elif situation_marche == "TENDANCE BAISSIERE":
         resultats.append(
             "⏳ Aucun signal : attendre l'alignement BOS + IDM + structure."
         )
-
     return "\n".join(resultats)
 
 async def testsmc(update: Update, context: ContextTypes.DEFAULT_TYPE):
