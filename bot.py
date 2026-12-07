@@ -663,21 +663,37 @@ def analyser_smc(bougies):
 
     fenetre = bougies[-20:]
 
-    if fenetre:
+    if len(fenetre) >= 10:
         borne_haute = max(b["high"] for b in fenetre)
         borne_basse = min(b["low"] for b in fenetre)
 
         amplitude = borne_haute - borne_basse
+        tolerance = amplitude * 0.12
 
-        touches_hautes = sum(
-            1 for b in fenetre
-            if b["high"] >= borne_haute - amplitude * 0.15
-        )
+        # Détecter les contacts distincts avec les bornes
+        touches_hautes = []
+        touches_basses = []
 
-        touches_basses = sum(
-            1 for b in fenetre
-            if b["low"] <= borne_basse + amplitude * 0.15
-        )
+        for i, b in enumerate(fenetre):
+            if b["high"] >= borne_haute - tolerance:
+                touches_hautes.append(i)
+
+            if b["low"] <= borne_basse + tolerance:
+                touches_basses.append(i)
+
+        def compter_contacts(indices):
+            contacts = 0
+            dernier_contact = -3
+
+            for indice in indices:
+                if indice - dernier_contact >= 2:
+                    contacts += 1
+                    dernier_contact = indice
+
+            return contacts
+
+        nb_hauts = compter_contacts(touches_hautes)
+        nb_bas = compter_contacts(touches_basses)
 
         if tendance == "HAUSSIERE":
             if direction_bos == "BAISSIER":
@@ -691,42 +707,16 @@ def analyser_smc(bougies):
             else:
                 situation_marche = "TENDANCE BAISSIERE"
 
-        elif touches_hautes >= 2 and touches_basses >= 2:
+        elif (
+            nb_hauts >= 2
+            and nb_bas >= 2
+            and direction_bos is None
+        ):
             situation_marche = "CONSOLIDATION"
 
         else:
             situation_marche = "TRANSITION"
-
-    resultats.append(f"📊 Tendance M15 : {tendance}")
-    resultats.append(
-        f"🌍 Situation du marché : {situation_marche}"
-    )
-
-    if situation_marche == "CONSOLIDATION":
-        resultats.append(
-            f"🔺 Borne haute : {borne_haute:.5f}"
-        )
-        resultats.append(
-            f"🔻 Borne basse : {borne_basse:.5f}"
-        )
-        resultats.append(
-            "⏳ Éviter les entrées au milieu du range."
-        )
-
-    elif situation_marche == "TRANSITION":
-        resultats.append(
-            "⚠️ Structure incertaine : attendre une cassure confirmée."
-        )
-
-    elif situation_marche == "TENDANCE HAUSSIERE":
-        resultats.append(
-            "🟢 Rechercher prioritairement les opportunités BUY."
-        )
-
-    elif situation_marche == "TENDANCE BAISSIERE":
-        resultats.append(
-            "🔴 Rechercher prioritairement les opportunités SELL."
-        )
+                
 
     # 9. DECISION DU MOTEUR SMC
     resultats.append("📌 SCÉNARIO CONDITIONNEL")
