@@ -313,7 +313,7 @@ async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE):
     h1 = extraire("Tendance H1").upper()
     m15 = extraire("Tendance :").upper()
 
-    divergence = (
+        divergence = (
         "⚠️ DIVERGENCE H1 / M15 : prudence, les tendances sont opposées."
         if (
             ("BAISSIER" in h1 and "HAUSSIER" in m15)
@@ -321,12 +321,14 @@ async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE):
         )
         else "✅ H1 et M15 : tendances alignées."
     )
-        debut_scenario = next(
+
+    debut_scenario = next(
         (
             i for i, ligne in enumerate(lignes)
             if "📌 SCÉNARIO CONDITIONNEL" in ligne
         ),
         None
+
     )
 
     if debut_scenario is not None:
