@@ -309,7 +309,8 @@ async def repondre(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "Essayez /aide pour découvrir mes commandes."
     )   
 
-def detecter_idm(bougies, direction_bos, niveau_idm):
+
+def detecter_idm(bougies, direction_bos, niveau_idm, indice_bos=None):
 
     resultat = {
         "niveau": niveau_idm,
@@ -320,20 +321,29 @@ def detecter_idm(bougies, direction_bos, niveau_idm):
         "message": "En attente d'un IDM valide."
     }
 
-    if len(bougies) < 2 or niveau_idm is None:
+    if (
+        len(bougies) < 2
+        or niveau_idm is None
+        or indice_bos is None
+        or indice_bos < 0
+        or indice_bos >= len(bougies)
+    ):
         return resultat
 
     precedente = bougies[-2]
     derniere = bougies[-1]
 
     if direction_bos == "HAUSSIER":
+
         balayage_actuel = (
-            derniere["low"] < niveau_idm
+            len(bougies) - 1 > indice_bos
+            and derniere["low"] < niveau_idm
             and derniere["close"] > niveau_idm
         )
 
         balayage_precedent = (
-            precedente["low"] < niveau_idm
+            len(bougies) - 2 > indice_bos
+            and precedente["low"] < niveau_idm
             and precedente["close"] > niveau_idm
         )
 
@@ -345,13 +355,16 @@ def detecter_idm(bougies, direction_bos, niveau_idm):
         )
 
     elif direction_bos == "BAISSIER":
+
         balayage_actuel = (
-            derniere["high"] > niveau_idm
+            len(bougies) - 1 > indice_bos
+            and derniere["high"] > niveau_idm
             and derniere["close"] < niveau_idm
         )
 
         balayage_precedent = (
-            precedente["high"] > niveau_idm
+            len(bougies) - 2 > indice_bos
+            and precedente["high"] > niveau_idm
             and precedente["close"] < niveau_idm
         )
 
@@ -487,75 +500,253 @@ def analyser_smc(bougies):
         )
         resultats.append(
             f"🔎 Deux derniers creux : {creux[-2]} → {creux[-1]}"
+        ) 
+        
+
+    # PREPARATION DE LA DETECTION DU RANGE
+    range_confirme = False
+    borne_haute = None
+    borne_basse = None
+
+    # Mémoire historique du BOS de range
+    bos_range_trouve = False
+    direction_bos_range = None
+    niveau_bos_range = None
+    indice_bos_range = None
+    idm_initial_range = None
+
+    def compter_contacts(indices):
+        contacts = 0
+        dernier_contact = -3
+
+        for indice in indices:
+            if indice - dernier_contact >= 2:
+                contacts += 1
+                dernier_contact = indice
+
+        return contacts
+
+    # 1. Détecter un range actuellement actif
+    fenetre_range = bougies[-20:]
+
+    if len(fenetre_range) >= 10:
+        borne_haute = max(b["high"] for b in fenetre_range)
+        borne_basse = min(b["low"] for b in fenetre_range)
+
+        amplitude = borne_haute - borne_basse
+        tolerance = amplitude * 0.12
+
+        touches_hautes = [
+            i for i, b in enumerate(fenetre_range)
+            if b["high"] >= borne_haute - tolerance
+        ]
+
+        touches_basses = [
+            i for i, b in enumerate(fenetre_range)
+            if b["low"] <= borne_basse + tolerance
+        ]
+
+        if (
+            compter_contacts(touches_hautes) >= 2
+            and compter_contacts(touches_basses) >= 2
+        ):
+            range_confirme = True
+
+    # 2. Retrouver la dernière cassure historique d'un range
+    for i in range(len(bougies) - 1, 19, -1):
+
+        fenetre = bougies[i - 20:i]
+
+        haut = max(b["high"] for b in fenetre)
+        bas = min(b["low"] for b in fenetre)
+
+        amplitude = haut - bas
+        tolerance = amplitude * 0.12
+
+        contacts_hauts = [
+            j for j, b in enumerate(fenetre)
+            if b["high"] >= haut - tolerance
+        ]
+
+        contacts_bas = [
+            j for j, b in enumerate(fenetre)
+            if b["low"] <= bas + tolerance
+        ]
+
+        range_valide = (
+            compter_contacts(contacts_hauts) >= 2
+            and compter_contacts(contacts_bas) >= 2
         )
 
-    # 3. DETECTION DU BOS RECENT
-    direction_bos = None
-    niveau_bos = None
-    niveau_idm = None
+        if not range_valide:
+            continue
 
-    debut = max(1, len(bougies) - 5)
-
-    for i in range(debut, len(bougies)):
         precedente = bougies[i - 1]
         actuelle = bougies[i]
 
-        sommets_connus = []
-        creux_connus = []
+        if (
+            precedente["close"] <= haut
+            and actuelle["close"] > haut
+        ):
+            bos_range_trouve = True
+            direction_bos_range = "HAUSSIER"
+            niveau_bos_range = haut
+            indice_bos_range = i
+            break
 
-        for j in range(2, i - 2):
-            bougie = bougies[j]
+        elif (
+            precedente["close"] >= bas
+            and actuelle["close"] < bas
+        ):
+            bos_range_trouve = True
+            direction_bos_range = "BAISSIER"
+            niveau_bos_range = bas
+            indice_bos_range = i
+            break
+                                                  
+ 
+        # 3. DETECTION DU BOS ET IDM DYNAMIQUE
+    direction_bos = None
+    niveau_bos = None
+    niveau_idm = None
+    indice_bos = None
 
-            if all(
-                bougie["high"] > bougies[k]["high"]
-                for k in range(j - 2, j + 3) if k != j
-            ):
-                sommets_connus.append(bougie["high"])
+    if bos_range_trouve:
 
-            if all(
-                bougie["low"] < bougies[k]["low"]
-                for k in range(j - 2, j + 3) if k != j
-            ):
-                creux_connus.append(bougie["low"])
+        direction_bos = direction_bos_range
+        niveau_bos = niveau_bos_range 
+        indice_bos = indice_bos_range
 
-        if sommets_connus:
-            dernier_sommet = sommets_connus[-1]
+        # Chercher le dernier swing confirmé après le BOS
+        if direction_bos == "HAUSSIER":
 
-            if (
-                precedente["close"] <= dernier_sommet
-                and actuelle["close"] > dernier_sommet
-            ):
-                direction_bos = "HAUSSIER"
-                niveau_bos = dernier_sommet
-                niveau_idm = creux_connus[-1] if creux_connus else None
+            for j in range(len(bougies) - 3, indice_bos_range + 1, -1):
+                if all(
+                    bougies[j]["low"] < bougies[k]["low"]
+                    for k in range(j - 2, j + 3)
+                    if k != j
+                ):
+                    niveau_idm = bougies[j]["low"]
+                    break
 
-        if creux_connus:
-            dernier_creux = creux_connus[-1]
+            # Si aucun nouveau creux, chercher le dernier creux du range
+            if niveau_idm is None:
+                for j in range(indice_bos_range - 3, max(1, indice_bos_range - 22), -1):
+                    if all(
+                        bougies[j]["low"] < bougies[k]["low"]
+                        for k in range(j - 2, j + 3)
+                        if k != j
+                    ):
+                        niveau_idm = bougies[j]["low"]
+                        break
 
-            if (
-                precedente["close"] >= dernier_creux
-                and actuelle["close"] < dernier_creux
-            ):
-                direction_bos = "BAISSIER"
-                niveau_bos = dernier_creux
-                niveau_idm = sommets_connus[-1] if sommets_connus else None
+        elif direction_bos == "BAISSIER":
 
+            for j in range(len(bougies) - 3, indice_bos_range + 1, -1):
+                if all(
+                    bougies[j]["high"] > bougies[k]["high"]
+                    for k in range(j - 2, j + 3)
+                    if k != j
+                ):
+                    niveau_idm = bougies[j]["high"]
+                    break
+
+            # Si aucun nouveau sommet, chercher le dernier sommet du range
+            if niveau_idm is None:
+                for j in range(indice_bos_range - 3, max(1, indice_bos_range - 22), -1):
+                    if all(
+                        bougies[j]["high"] > bougies[k]["high"]
+                        for k in range(j - 2, j + 3)
+                        if k != j
+                    ):
+                        niveau_idm = bougies[j]["high"]
+                        break
+
+    else:
+
+        # BOS classique hors range
+        debut = max(1, len(bougies) - 5)
+
+        for i in range(debut, len(bougies)):
+            precedente = bougies[i - 1]
+            actuelle = bougies[i]
+
+            sommets_connus = []
+            creux_connus = []
+
+            for j in range(2, i - 2):
+                if all(
+                    bougies[j]["high"] > bougies[k]["high"]
+                    for k in range(j - 2, j + 3)
+                    if k != j
+                ):
+                    sommets_connus.append(bougies[j]["high"])
+
+                if all(
+                    bougies[j]["low"] < bougies[k]["low"]
+                    for k in range(j - 2, j + 3)
+                    if k != j
+                ):
+                    creux_connus.append(bougies[j]["low"])
+
+            if sommets_connus:
+                dernier_sommet = sommets_connus[-1]
+
+                if (
+                    precedente["close"] <= dernier_sommet
+                    and actuelle["close"] > dernier_sommet
+                ):
+                    direction_bos = "HAUSSIER"
+                    niveau_bos = dernier_sommet
+                    indice_bos = i
+                    niveau_idm = None
+
+                    for j in range(i - 3, 1, -1):
+                        if all(
+                            bougies[j]["low"] < bougies[k]["low"]
+                            for k in range(j - 2, j + 3)
+                            if k != j
+                        ):
+                            niveau_idm = bougies[j]["low"]
+                            break
+            if creux_connus:
+                dernier_creux = creux_connus[-1]
+
+                if (
+                    precedente["close"] >= dernier_creux
+                    and actuelle["close"] < dernier_creux
+                ):
+                    direction_bos = "BAISSIER"
+                    niveau_bos = dernier_creux
+                    indice_bos = i
+                    niveau_idm = None
+
+                    for j in range(i - 3, 1, -1):
+                        if all(
+                            bougies[j]["high"] > bougies[k]["high"]
+                            for k in range(j - 2, j + 3)
+                            if k != j
+                        ):
+                            niveau_idm = bougies[j]["high"]
+                            break
     if direction_bos == "HAUSSIER":
-        resultats.append(
-            f"🟢 BOS HAUSSIER confirmé : {niveau_bos:.5f}"
-        )
+        resultats.append(f"🟢 BOS HAUSSIER confirmé : {niveau_bos:.5f}")
+
     elif direction_bos == "BAISSIER":
-        resultats.append(
-            f"🔴 BOS BAISSIER confirmé : {niveau_bos:.5f}"
-        )
+        resultats.append(f"🔴 BOS BAISSIER confirmé : {niveau_bos:.5f}")
+
     else:
         resultats.append("Aucun BOS confirmé récemment.")
 
+    if niveau_idm is not None:
+        resultats.append(f"📍 IDM dynamique : {niveau_idm:.5f}")
+            
     # 4. DETECTION DU BALAYAGE IDM
     idm = detecter_idm(
-        bougies,
-        direction_bos,
-        niveau_idm
+    bougies,
+    direction_bos,
+    niveau_idm,
+    indice_bos
     )
 
     resultats.append(idm["message"])
@@ -655,68 +846,40 @@ def analyser_smc(bougies):
             and creux[-1] < creux[-2]
         ):
             tendance = "BAISSIERE"
-
+    
     # 8. CLASSIFICATION DU MARCHE
+
     situation_marche = "TRANSITION"
-    borne_haute = None
-    borne_basse = None
 
-    fenetre = bougies[-20:]
+    cassure_range = (
+        range_confirme
+        and (
+            bougies[-1]["close"] > borne_haute
+            or bougies[-1]["close"] < borne_basse
+        )
+    )
 
-    if len(fenetre) >= 10:
-        borne_haute = max(b["high"] for b in fenetre)
-        borne_basse = min(b["low"] for b in fenetre)
+    if range_confirme and not cassure_range:
+        situation_marche = "CONSOLIDATION"
 
-        amplitude = borne_haute - borne_basse
-        tolerance = amplitude * 0.12
-
-        # Détecter les contacts distincts avec les bornes
-        touches_hautes = []
-        touches_basses = []
-
-        for i, b in enumerate(fenetre):
-            if b["high"] >= borne_haute - tolerance:
-                touches_hautes.append(i)
-
-            if b["low"] <= borne_basse + tolerance:
-                touches_basses.append(i)
-
-        def compter_contacts(indices):
-            contacts = 0
-            dernier_contact = -3
-
-            for indice in indices:
-                if indice - dernier_contact >= 2:
-                    contacts += 1
-                    dernier_contact = indice
-
-            return contacts
-
-        nb_hauts = compter_contacts(touches_hautes)
-        nb_bas = compter_contacts(touches_basses)
-
-        if tendance == "HAUSSIERE":
-            if direction_bos == "BAISSIER":
+    elif cassure_range:
+        if direction_bos == "HAUSSIER":
+            if tendance == "BAISSIERE":
                 situation_marche = "TRANSITION"
             else:
                 situation_marche = "TENDANCE HAUSSIERE"
 
-        elif tendance == "BAISSIERE":
-            if direction_bos == "HAUSSIER":
+        elif direction_bos == "BAISSIER":
+            if tendance == "HAUSSIERE":
                 situation_marche = "TRANSITION"
             else:
                 situation_marche = "TENDANCE BAISSIERE"
 
-        elif (
-            nb_hauts >= 2
-            and nb_bas >= 2
-            and direction_bos is None
-        ):
-            situation_marche = "CONSOLIDATION"
+    elif tendance == "HAUSSIERE":
+        situation_marche = "TENDANCE HAUSSIERE"
 
-        
-        else:
-            situation_marche = "TRANSITION"
+    elif tendance == "BAISSIERE":
+        situation_marche = "TENDANCE BAISSIERE"
 
     resultats.append(f"📊 Tendance M15 : {tendance}")
     resultats.append(f"🌍 Situation du marché : {situation_marche}")
@@ -724,17 +887,17 @@ def analyser_smc(bougies):
     if situation_marche == "CONSOLIDATION":
         resultats.append(f"🔺 Borne haute : {borne_haute:.5f}")
         resultats.append(f"🔻 Borne basse : {borne_basse:.5f}")
-        resultats.append("⏳ Éviter les entrées au milieu du range.")
+        resultats.append("⏳ Attendre une cassure confirmée.")
 
     elif situation_marche == "TRANSITION":
-        resultats.append("⚠️ Attendre une cassure confirmée.")
+        resultats.append("⚠️ Attendre une nouvelle confirmation.")
 
     elif situation_marche == "TENDANCE HAUSSIERE":
         resultats.append("🟢 Rechercher prioritairement les BUY.")
 
     elif situation_marche == "TENDANCE BAISSIERE":
         resultats.append("🔴 Rechercher prioritairement les SELL.")
-                           
+            
     # 9. DECISION DU MOTEUR SMC
     resultats.append("📌 SCÉNARIO CONDITIONNEL")
 
