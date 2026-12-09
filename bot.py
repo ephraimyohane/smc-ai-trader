@@ -21,7 +21,7 @@ logging.basicConfig(level=logging.INFO)
 
 TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
 
-MARCHES = ["EURUSD", "FLIPX1", "FLIPX2", "FLIPX3", "FLIPX4", "FLIPX5", "FX V20"] 
+MARCHES = ["EURUSD", "GBPUSD"]
 
 API_KEY = os.getenv("TWELVE_DATA_API_KEY")
 
@@ -164,6 +164,11 @@ async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE):
         intervalle="15min"
     )
     await update.message.reply_text("✅ Récupération M15 terminée.")
+    # Récupération GBP/USD M15
+bougies_gbp_m15, erreur_gbp_m15 = recuperer_bougies_forex(
+    "GBP/USD",
+    intervalle="15min"
+)
 
     # Vérification des erreurs
     if erreur_m15:
