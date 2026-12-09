@@ -327,7 +327,6 @@ async def repondre(update: Update, context: ContextTypes.DEFAULT_TYPE):
     )   
 
 
-
 def detecter_idm(bougies, direction_bos, niveau_idm, indice_bos=None):
 
     resultat = {
@@ -345,44 +344,30 @@ def detecter_idm(bougies, direction_bos, niveau_idm, indice_bos=None):
         or niveau_idm is None
         or indice_bos is None
         or indice_bos < 0
-        or indice_bos >= len(bougies)
+        or indice_bos >= len(bougies) - 1
     ):
         return resultat
 
-    balayage_index = None
-    rejet_index = None
+    if direction_bos not in ("HAUSSIER", "BAISSIER"):
+        return resultat
 
-    # Recherche du balayage sur les deux dernières bougies
-    for i in range(len(bougies) - 1, max(indice_bos, len(bougies) - 3), -1):
+    # Examiner les 5 dernières bougies clôturées,
+    # uniquement après le BOS.
+    debut = max(indice_bos + 1, len(bougies) - 5)
+
+    balayage_index = None
+
+    for i in range(debut, len(bougies)):
 
         bougie = bougies[i]
 
         if direction_bos == "HAUSSIER":
-
             if bougie["low"] < niveau_idm:
                 balayage_index = i
 
-                if bougie["close"] > niveau_idm:
-                    rejet_index = i
-                elif i == len(bougies) - 2 and bougies[-1]["close"] > niveau_idm:
-                    rejet_index = len(bougies) - 1
-
-                break
-
         elif direction_bos == "BAISSIER":
-
             if bougie["high"] > niveau_idm:
                 balayage_index = i
-
-                if bougie["close"] < niveau_idm:
-                    rejet_index = i
-                elif i == len(bougies) - 2 and bougies[-1]["close"] < niveau_idm:
-                    rejet_index = len(bougies) - 1
-
-                break
-
-        else:
-            return resultat
 
     if balayage_index is None:
         resultat["message"] = "En attente du balayage IDM."
@@ -392,21 +377,51 @@ def detecter_idm(bougies, direction_bos, niveau_idm, indice_bos=None):
 
     bougie_bal = bougies[balayage_index]
 
-    resultat["meche"] = (
-        bougie_bal["low"]
-        if direction_bos == "HAUSSIER"
-        else bougie_bal["high"]
-    )
+    if direction_bos == "HAUSSIER":
+        resultat["meche"] = bougie_bal["low"]
+    else:
+        resultat["meche"] = bougie_bal["high"]
+
+    # Vérifier la réintégration du niveau IDM.
+    rejet_index = None
+
+    for i in range(balayage_index, len(bougies)):
+
+        cloture = bougies[i]["close"]
+
+        if direction_bos == "HAUSSIER":
+            if cloture > niveau_idm:
+                rejet_index = i
+
+        elif direction_bos == "BAISSIER":
+            if cloture < niveau_idm:
+                rejet_index = i
 
     if rejet_index is None:
         resultat["message"] = (
-            "⚠️ Balayage détecté, mais rejet non confirmé."
+            "⚠️ Balayage IDM détecté, "
+            "mais rejet non confirmé."
+        )
+        return resultat
+
+    # Vérifier que le rejet reste valide sur la dernière bougie.
+    derniere_cloture = bougies[-1]["close"]
+
+    if direction_bos == "HAUSSIER":
+        rejet_valide = derniere_cloture > niveau_idm
+    else:
+        rejet_valide = derniere_cloture < niveau_idm
+
+    if not rejet_valide:
+        resultat["message"] = (
+            "⚠️ Balayage détecté, mais réintégration "
+            "non maintenue. Attente d'une nouvelle confirmation."
         )
         return resultat
 
     resultat["rejet"] = True
 
-    # Recherche d'un englobement comme bonus
+    # Englobement : bonus facultatif.
     precedente = bougies[rejet_index - 1]
     actuelle = bougies[rejet_index]
 
@@ -432,7 +447,8 @@ def detecter_idm(bougies, direction_bos, niveau_idm, indice_bos=None):
 
     if englobante:
         resultat["message"] = (
-            "✅ Balayage IDM et rejet confirmés avec englobement."
+            "✅ Balayage IDM et rejet confirmés "
+            "avec englobement."
         )
     else:
         resultat["message"] = (
@@ -440,7 +456,7 @@ def detecter_idm(bougies, direction_bos, niveau_idm, indice_bos=None):
         )
 
     return resultat
-                
+    
 def extraire_swings_smc(bougies):
 
     sommets = []
