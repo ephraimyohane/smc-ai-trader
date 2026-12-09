@@ -3,4 +3,4 @@ python-telegram-bot[webhooks]==22.5
 requests
 google-genai
 flask
-gunicorn
+gunicorn 
