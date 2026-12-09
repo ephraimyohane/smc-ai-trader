@@ -158,24 +158,36 @@ async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "Récupération des données M15."
     )
 
-    # Récupération M15
+        # Récupération M15 EUR/USD
     bougies_m15, erreur_m15 = recuperer_bougies_forex(
         "EUR/USD",
         intervalle="15min"
     )
-    await update.message.reply_text("✅ Récupération M15 terminée.")
-    # Récupération GBP/USD M15
-bougies_gbp_m15, erreur_gbp_m15 = recuperer_bougies_forex(
-    "GBP/USD",
-    intervalle="15min"
-)
+    await update.message.reply_text("✅ Récupération EUR/USD terminée.")
 
-    # Vérification des erreurs
+    # Récupération GBP/USD M15
+    bougies_gbp_m15, erreur_gbp_m15 = recuperer_bougies_forex(
+        "GBP/USD",
+        intervalle="15min"
+    )
+
+    # Vérification des erreurs EUR/USD
     if erreur_m15:
         await update.message.reply_text(
-            f"❌ Erreur M15 : {erreur_m15}"
+            f"❌ Erreur EUR/USD : {erreur_m15}"
         )
         return
+
+    # Vérification des erreurs GBP/USD
+    if erreur_gbp_m15:
+        await update.message.reply_text(
+            f"❌ Erreur GBP/USD : {erreur_gbp_m15}"
+        )
+        return
+
+    await update.message.reply_text(
+        f"✅ GBP/USD M15 : {len(bougies_gbp_m15)} bougies récupérées."
+        )  
 
     # Vérification des données
     if not bougies_m15 or len(bougies_m15) < 20:
