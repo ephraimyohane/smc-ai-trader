@@ -537,45 +537,111 @@ def detecter_choch(bougies):
     if len(sommets) < 2 or len(creux) < 2:
         return "Structure insuffisante pour confirmer un CHoCH."
 
-    dernier_high = sommets[-1][1]
-    dernier_low = creux[-1][1]
+    # =====================================
+    # 1. DETERMINER LA TENDANCE ACTUELLE
+    # =====================================
 
-    ancien_high = sommets[-2][1]
-    ancien_low = creux[-2][1]
+    def determiner_tendance(highs, lows):
 
-    tendance = "NEUTRE"
+        if len(highs) < 2 or len(lows) < 2:
+            return "NEUTRE"
 
-    if dernier_high > ancien_high and dernier_low > ancien_low:
-        tendance = "HAUSSIERE"
+        dernier_high = highs[-1][1]
+        ancien_high = highs[-2][1]
 
-    elif dernier_high < ancien_high and dernier_low < ancien_low:
-        tendance = "BAISSIERE"
+        dernier_low = lows[-1][1]
+        ancien_low = lows[-2][1]
 
-    precedente = bougies[-2]
-    derniere = bougies[-1]
+        if dernier_high > ancien_high and dernier_low > ancien_low:
+            return "HAUSSIERE"
 
-    if (
-        tendance == "HAUSSIERE"
-        and precedente["close"] >= dernier_low
-        and derniere["close"] < dernier_low
-    ):
-        return (
-            f"🔴 CHoCH BAISSIER confirmé : "
-            f"clôture sous {dernier_low:.5f}."
+        if dernier_high < ancien_high and dernier_low < ancien_low:
+            return "BAISSIERE"
+
+        return "NEUTRE"
+
+    tendance_actuelle = determiner_tendance(
+        sommets,
+        creux
+    )
+
+    # =====================================
+    # 2. RECHERCHER UN CHOCH HISTORIQUE
+    # =====================================
+
+    debut = max(1, len(bougies) - 30)
+
+    choch_detecte = None
+
+    for i in range(debut, len(bougies)):
+
+        # Un swing doit être confirmé avant
+        # de pouvoir servir de niveau structurel.
+        limite = i - 2
+
+        highs = [
+            swing for swing in sommets
+            if swing[0] <= limite
+        ]
+
+        lows = [
+            swing for swing in creux
+            if swing[0] <= limite
+        ]
+
+        tendance = determiner_tendance(
+            highs,
+            lows
         )
 
-    if (
-        tendance == "BAISSIERE"
-        and precedente["close"] <= dernier_high
-        and derniere["close"] > dernier_high
-    ):
-        return (
-            f"🟢 CHoCH HAUSSIER confirmé : "
-            f"clôture au-dessus de {dernier_high:.5f}."
-        )
+        precedente = bougies[i - 1]
+        actuelle = bougies[i]
 
-    return f"Aucun CHoCH détecté. Tendance : {tendance}."
-        
+        # CHoCH BAISSIER
+        if tendance == "HAUSSIERE" and lows:
+
+            niveau_protege = lows[-1][1]
+
+            if (
+                precedente["close"] >= niveau_protege
+                and actuelle["close"] < niveau_protege
+            ):
+
+                choch_detecte = (
+                    f"🔴 CHoCH BAISSIER confirmé : "
+                    f"cassure du creux protégé à "
+                    f"{niveau_protege:.5f} "
+                    f"(bougie {i + 1})."
+                )
+
+        # CHoCH HAUSSIER
+        elif tendance == "BAISSIERE" and highs:
+
+            niveau_protege = highs[-1][1]
+
+            if (
+                precedente["close"] <= niveau_protege
+                and actuelle["close"] > niveau_protege
+            ):
+
+                choch_detecte = (
+                    f"🟢 CHoCH HAUSSIER confirmé : "
+                    f"cassure du sommet protégé à "
+                    f"{niveau_protege:.5f} "
+                    f"(bougie {i + 1})."
+                )
+
+    # =====================================
+    # 3. RESULTAT FINAL
+    # =====================================
+
+    if choch_detecte:
+        return choch_detecte
+
+    return (
+        f"Aucun CHoCH récent détecté. "
+        f"Tendance : {tendance_actuelle}."
+)
 
 def analyser_smc(bougies):
     """
