@@ -741,67 +741,47 @@ def analyser_smc(bougies):
 
     else:
         resultats.append("Aucun BOS récent confirmé.")
-
-    
-    # 4. SELECTION DYNAMIQUE DE L'IDM
+  
+ 
+    # 4. IDM : DERNIERE CORRECTION VALIDEE
 
     niveau_idm = None
     indice_idm = None
 
     if direction_bos == "BAISSIER":
 
-        # Retrouver le creux qui vient d'être cassé.
-        creux_casses = [
-            c for c in creux
-            if abs(c[1] - niveau_bos) < 0.00000001
-            and c[0] < indice_bos
+        # Dernier sommet correctif validé avant le BOS.
+        candidats = [
+            s for s in sommets
+            if s[0] < indice_bos
         ]
 
-        if creux_casses:
-
-            indice_creux_casse = creux_casses[-1][0]
-
-            # Chercher le dernier sommet interne
-            # entre le creux cassé et le BOS.
-            candidats = [
-                s for s in sommets
-                if indice_creux_casse < s[0] < indice_bos
-            ]
-
-            if candidats:
-                indice_idm, niveau_idm = candidats[-1]
+        if candidats:
+            indice_idm, niveau_idm = candidats[-1]
 
     elif direction_bos == "HAUSSIER":
 
-        # Retrouver le sommet qui vient d'être cassé.
-        sommets_casses = [
-            s for s in sommets
-            if abs(s[1] - niveau_bos) < 0.00000001
-            and s[0] < indice_bos
+        # Dernier creux correctif validé avant le BOS.
+        candidats = [
+            c for c in creux
+            if c[0] < indice_bos
         ]
 
-        if sommets_casses:
-
-            indice_sommet_casse = sommets_casses[-1][0]
-
-            # Chercher le dernier creux interne
-            # entre le sommet cassé et le BOS.
-            candidats = [
-                c for c in creux
-                if indice_sommet_casse < c[0] < indice_bos
-            ]
-
-            if candidats:
-                indice_idm, niveau_idm = candidats[-1]
+        if candidats:
+            indice_idm, niveau_idm = candidats[-1]
 
     if niveau_idm is not None:
+
         resultats.append(
-            f"📍 IDM dynamique : {niveau_idm:.5f}"
+            f"📍 IDM : {niveau_idm:.5f}"
         )
+
     else:
+
         resultats.append(
-            "IDM non identifié : aucun swing interne pertinent."
+            "IDM non identifié."
         )
+        
             
     # 5. DETECTION DU BALAYAGE ET DU REJET
     idm = detecter_idm(
