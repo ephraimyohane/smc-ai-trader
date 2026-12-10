@@ -158,62 +158,107 @@ async def analyse(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "Récupération des données M15."
     )
 
-        # Récupération M15 EUR/USD
+        
+    # =====================================
+    # 1. RECUPERATION DES BOUGIES EUR/USD
+    # =====================================
+
+    await update.message.reply_text(
+        "⏳ Récupération des bougies EUR/USD et GBP/USD M15..."
+    )
+
     bougies_m15, erreur_m15 = recuperer_bougies_forex(
         "EUR/USD",
         intervalle="15min"
     )
-    await update.message.reply_text("✅ Récupération EUR/USD terminée.")
 
-    # Récupération GBP/USD M15
-    bougies_gbp_m15, erreur_gbp_m15 = recuperer_bougies_forex(
-        "GBP/USD",
-        intervalle="15min"
-    )
-
-    # Vérification des erreurs EUR/USD
     if erreur_m15:
         await update.message.reply_text(
             f"❌ Erreur EUR/USD : {erreur_m15}"
         )
         return
 
-    # Vérification des erreurs GBP/USD
+    # =====================================
+    # 2. RECUPERATION DES BOUGIES GBP/USD
+    # =====================================
+
+    bougies_gbp_m15, erreur_gbp_m15 = recuperer_bougies_forex(
+        "GBP/USD",
+        intervalle="15min"
+    )
+
     if erreur_gbp_m15:
         await update.message.reply_text(
             f"❌ Erreur GBP/USD : {erreur_gbp_m15}"
         )
         return
 
-    await update.message.reply_text(
-        f"✅ GBP/USD M15 : {len(bougies_gbp_m15)} bougies récupérées."
-        )  
+    # =====================================
+    # 3. VERIFICATION DES DONNEES
+    # =====================================
 
-    # Vérification des données
-    if not bougies_m15 or len(bougies_m15) < 20:
+    if len(bougies_m15) < 20:
         await update.message.reply_text(
-            "❌ Données M15 insuffisantes."
+            "❌ EUR/USD : données M15 insuffisantes."
         )
         return
 
-                # Analyse SMC M15
-    rapport_complet = analyser_smc(bougies_m15)
-    context.user_data["dernier_rapport"] = rapport_complet
-    resultat = rapport_complet
+    if len(bougies_gbp_m15) < 20:
+        await update.message.reply_text(
+            "❌ GBP/USD : données M15 insuffisantes."
+        )
+        return
 
     await update.message.reply_text(
-        "✅ Analyse SMC M15 terminée."
+        f"✅ EUR/USD : {len(bougies_m15)} bougies M15.\n"
+        f"✅ GBP/USD : {len(bougies_gbp_m15)} bougies M15."
     )
 
-    lignes = rapport_complet.splitlines()
+    # =====================================
+    # 4. ANALYSE SMC EUR/USD
+    # =====================================
 
-    def extraire(mot, defaut="Information indisponible"):
-        return next(
-            (ligne for ligne in lignes if mot in ligne),
-            defaut
+    rapport_eur = analyser_smc(bougies_m15)
+
+    # =====================================
+    # 5. ANALYSE SMC GBP/USD
+    # =====================================
+
+    rapport_gbp = analyser_smc(bougies_gbp_m15)
+
+    # =====================================
+    # 6. SAUVEGARDE DES DEUX RAPPORTS
+    # =====================================
+
+    rapport_complet = (
+        "════════════════════\n"
+        "📊 ANALYSE SMC — EUR/USD\n"
+        "════════════════════\n\n"
+        f"{rapport_eur}\n\n"
+        "════════════════════\n"
+        "📊 ANALYSE SMC — GBP/USD\n"
+        "════════════════════\n\n"
+        f"{rapport_gbp}"
+    )
+
+    context.user_data["dernier_rapport"] = rapport_complet
+
+    # =====================================
+    # 7. ENVOI DES RESULTATS
+    # =====================================
+
+    await update.message.reply_text(
+        "✅ Analyses SMC EUR/USD et GBP/USD terminées."
+    )
+
+    await update.message.reply_text(
+        "📊 ANALYSE EUR/USD\n\n" + rapport_eur
+    )
+
+    await update.message.reply_text(
+        "📊 ANALYSE GBP/USD\n\n" + rapport_gbp
         )
-
-    await update.message.reply_text(rapport_complet)
+    
 async def actifs(update: Update, context: ContextTypes.DEFAULT_TYPE):
     liste = "\n".join(
         f"{i}. {marche}"
