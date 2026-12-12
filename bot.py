@@ -33,7 +33,6 @@ client_gemini = (
     else None
 )
 
-
 def recuperer_bougies_forex(symbole="EUR/USD", intervalle="15min"): 
 
     url = "https://api.twelvedata.com/time_series"
