@@ -1119,69 +1119,92 @@ def analyser_capture_gemini(chemin):
         with open(chemin, "rb") as fichier:
             image_bytes = fichier.read()
 
+        
         image = types.Part.from_bytes(
             data=image_bytes,
             mime_type="image/jpeg"
         )
 
         prompt = """
-        Tu es un analyste technique spécialisé en Smart Money Concepts (SMC).
+        Tu es un analyste SMC spécialisé dans le scalping M15,
+        notamment sur les indices synthétiques.
 
-        Analyse cette capture d'écran MT5 avec rigueur.
-        Réponds en français et reste concis.
+        Analyse uniquement ce qui est réellement visible.
+        Sois logique, rigoureux et très concis.
 
-        RÈGLES OBLIGATOIRES :
+        LOGIQUE SMC OBLIGATOIRE :
 
-        1. STRUCTURE :
-        Identifie HH, HL, LH et LL.
-        Distingue la tendance précédente de la dynamique actuelle.
+        1. STRUCTURE
+        - Haussière : HH + HL.
+        - Baissière : LH + LL.
+        - Distingue tendance principale et correction.
+        - Si ambiguë : structure neutre.
 
-        2. BOS ET CHoCH :
-        Identifie les cassures uniquement si elles sont visibles.
-        Une cassure doit être confirmée par une clôture au-delà du niveau, pas seulement par une mèche.
-        Si la clôture est illisible, indique "non confirmé".
+        2. BOS
+        - Identifie le dernier BOS pertinent.
+        - Confirmation uniquement par clôture au-delà du swing.
+        - Une mèche seule ne confirme jamais un BOS.
+        - Sans BOS identifiable : pas de signal d'entrée.
 
-        3. LIQUIDITÉ :
-        Distingue un balayage de liquidité confirmé d'une simple pénétration d'un niveau.
+        3. IDM
+        - IDM = dernière correction validée par la structure.
+        - Après BOS haussier : rechercher le dernier creux correctif.
+        - Après BOS baissier : rechercher le dernier sommet correctif.
+        - Ne jamais inventer un niveau.
 
-        4. ORDER BLOCK :
-        Ne désigne pas automatiquement une zone de support ou résistance comme OB.
-        Vérifie qu'elle précède une impulsion significative.
+        4. LIQUIDITÉ ET SWEEP
+        - Repère les liquidités au-dessus des sommets
+          et sous les creux.
+        - Vérifie si le prix a réellement balayé l'IDM
+          ou un niveau de liquidité identifiable.
+        - Distingue balayage confirmé et simple cassure.
 
-        5. FVG :
-        Vérifie l'existence d'un déséquilibre entre trois bougies.
-        Ne donne pas de zone approximative comme une certitude.
+        5. MÈCHE DE REJET
+        - Recherche une mèche de rejet après le sweep.
+        - Pour BUY : rejet haussier après balayage sous le niveau.
+        - Pour SELL : rejet baissier après balayage au-dessus.
+        - Une mèche isolée ne suffit pas à confirmer une entrée.
 
-        6. PREMIUM / DISCOUNT :
-        Précise le swing utilisé pour calculer la zone.
-        Si les points du swing ne sont pas identifiables, indique "indéterminé".
+        6. OB ET FVG
+        - OB uniquement si une impulsion significative le valide.
+        - FVG uniquement si les trois bougies le confirment.
+        - Ces éléments sont secondaires et non obligatoires.
 
-        7. PRIX :
-        N'invente aucun niveau.
-        Utilise uniquement les prix réellement lisibles sur l'axe ou les étiquettes.
+        7. DÉCISION
+        - BUY : structure et BOS haussiers, puis sweep
+          pertinent et rejet haussier confirmé.
+        - SELL : structure et BOS baissiers, puis sweep
+          pertinent et rejet baissier confirmé.
+        - Sinon : ATTENTE ou INCERTAIN.
+        - Ne confonds jamais biais et signal d'entrée.
+
+        RÈGLES DE PRUDENCE
+        - Ne fabrique aucun prix ni aucune confirmation.
+        - Si un niveau est illisible, indique-le.
+        - Ne prétends pas connaître les intentions institutionnelles.
+        - Sur les indices synthétiques, rappelle que les
+          mouvements sont imprévisibles.
+        - Un scénario conditionnel est préférable à une
+          fausse certitude.
 
         FORMAT DE RÉPONSE :
+        STRUCTURE : ...
+        BOS : ...
+        IDM : ...
+        LIQUIDITÉ / SWEEP : ...
+        REJET : ...
+        DÉCISION : BUY / SELL / ATTENTE
+        CONDITION : ...
 
-        A. Éléments directement visibles.
-        B. Interprétations probables.
-        C. Éléments impossibles à confirmer.
-        D. Biais possible : BUY, SELL ou INCERTAIN.
-        E. Scénario conditionnel : ce qui doit se produire pour confirmer le biais.
-
-        IMPORTANT :
-        Un biais n'est pas un signal d'entrée.
-        Ne recommande aucune entrée sans confirmation.
-        Ne prétends jamais connaître les intentions des institutions.
-        Si la capture est insuffisante, dis-le clairement.
-
-        Maximum 1800 caractères.
+        Maximum 900 caractères.
+        Réponds en français, sans longs paragraphes.
         """
-        
 
         reponse = client_gemini.models.generate_content(
             model="gemini-3.1-flash-lite",
             contents=[image, prompt]
         )
+        
 
         return reponse.text or "Aucune analyse retournée."
 
