@@ -1185,10 +1185,14 @@ def analyser_capture_gemini(chemin):
 
         return reponse.text or "Aucune analyse retournée."
 
-    except Exception:
-        logging.exception("Erreur analyse Gemini")
-        return "❌ Impossible d'analyser cette capture."
     
+    except Exception as erreur:
+        logging.exception("Erreur analyse Gemini")
+        return (
+            f"❌ Erreur Gemini : "
+            f"{type(erreur).__name__}: {erreur}"
+        )
+        
 async def recevoir_capture(update: Update, context: ContextTypes.DEFAULT_TYPE):
     photo = update.message.photo[-1]
 
